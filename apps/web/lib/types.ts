@@ -1,0 +1,330 @@
+export type Severity = "critical" | "high" | "medium" | "low" | "info";
+export type Confidence = "confirmed" | "likely";
+export type FindingStatus =
+  | "open"
+  | "in_progress"
+  | "fixed"
+  | "accepted_risk"
+  | "false_positive";
+
+export type ScanProfile = "safe" | "standard" | "deep";
+export type ScanStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
+export type RiskGrade = "A" | "B" | "C" | "D" | "F";
+
+export type PipelineStageId =
+  | "scope"
+  | "recon"
+  | "router"
+  | "checks"
+  | "corroborate"
+  | "report";
+
+export type AssetType = "subdomain" | "endpoint" | "js_file" | "form";
+
+export interface IntegrationConfig {
+  authHeader?: string;
+  databaseUrl?: string;
+  stagingMode?: boolean;
+  openapiSpec?: Record<string, unknown>;
+}
+
+export interface ScopeRules {
+  includeWildcard: boolean;
+  inScopePatterns: string[];
+  outOfScopePatterns: string[];
+  maxRatePerSec: number;
+  integrationConfig?: IntegrationConfig;
+}
+
+export interface Target {
+  id: string;
+  rootUrl: string;
+  domain: string;
+  label?: string;
+  scopeRules: ScopeRules;
+  verificationToken: string;
+  verificationMethod: "dns_txt" | "well_known" | "dev_bypass" | null;
+  isVerified: boolean;
+  verifiedAt: string | null;
+  createdAt: string;
+  lastScanId?: string | null;
+  lastRiskGrade?: RiskGrade | null;
+  lastRiskScore?: number | null;
+  openFindingsCount: number;
+}
+
+export interface SeverityCounts {
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  info: number;
+}
+
+export interface ScanSummaryStats {
+  subdomains: number;
+  liveHosts: number;
+  endpoints: number;
+  jsFiles: number;
+  secretsFound: number;
+  modulesExecuted: number;
+  severityCounts: SeverityCounts;
+  techStack: string[];
+}
+
+export interface ModuleRun {
+  moduleId: string;
+  name: string;
+  category: "recon" | "misconfig" | "injection" | "auth" | "framework" | "cve";
+  triggerReason: string;
+  status: "completed" | "skipped" | "running";
+  durationMs: number;
+  findingsCount: number;
+}
+
+export interface Scan {
+  id: string;
+  targetId: string;
+  targetDomain: string;
+  targetUrl: string;
+  profile: ScanProfile;
+  status: ScanStatus;
+  currentStage: PipelineStageId;
+  completedStages: PipelineStageId[];
+  progressPct: number;
+  summaryStats: ScanSummaryStats;
+  moduleRuns: ModuleRun[];
+  riskScore: number;
+  riskGrade: RiskGrade;
+  startedAt: string;
+  completedAt: string | null;
+  durationSec: number;
+}
+
+export interface ScanEvent {
+  id: string;
+  scanId: string;
+  timestamp: string;
+  stage: PipelineStageId;
+  level: "INFO" | "SURFACE" | "ROUTER" | "MODULE" | "FINDING" | "WARN";
+  message: string;
+}
+
+export interface DiscoveredAsset {
+  id: string;
+  scanId: string;
+  assetType: AssetType;
+  url: string;
+  method?: string;
+  statusCode?: number;
+  params: string[];
+  techTags: string[];
+  source: string;
+}
+
+export interface FindingEvidence {
+  rawRequest: string;
+  rawResponse: string;
+  curlPoc: string;
+  redactedFields: string[];
+  oobCallback?: string;
+}
+
+export interface Finding {
+  id: string;
+  scanId: string;
+  targetDomain: string;
+  moduleId: string;
+  category: string;
+  title: string;
+  severity: Severity;
+  confidence: Confidence;
+  cvssScore: number;
+  cvssVector: string;
+  cweId: string;
+  owaspCategory: string;
+  affectedUrl: string;
+  affectedParam: string | null;
+  proofSignal: string;
+  description: string;
+  impact: string;
+  evidence: FindingEvidence;
+  remediationMd: string;
+  status: FindingStatus;
+  assigneeId?: string | null;
+  notes: string;
+  detectedAt: string;
+  classification?: string;
+  expectedResult?: string;
+  actualResult?: string;
+  stepsToReproduce?: string[];
+  rootCause?: string;
+  confidenceScore?: number;
+  reproducibility?: string;
+  regressionTestCode?: string;
+}
+
+export type OrgRole = "owner" | "manager" | "qa" | "developer" | "viewer";
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  planTier: "Starter" | "Pro" | "Enterprise";
+  status?: "active" | "suspended";
+  createdAt: string;
+}
+
+export interface TeamMember {
+  id: string;
+  orgId: string;
+  name: string;
+  email: string;
+  role: OrgRole;
+  status: "active" | "invited";
+  department?: string;
+  inviteToken?: string;
+  invitedBy?: string;
+  joinedAt: string;
+  lastActiveAt: string | null;
+}
+
+export type PlanTier = "Starter" | "Pro" | "Enterprise";
+
+export interface BillingInvoice {
+  id: string;
+  orgId: string;
+  number: string;
+  period: string;
+  issuedAt: string;
+  planTier: PlanTier;
+  amountUsd: number;
+  status: "paid" | "open" | "void";
+}
+
+export interface BillingProfile {
+  orgId: string;
+  planTier: PlanTier;
+  billingCycle: "monthly" | "annual";
+  status: "active" | "trialing" | "past_due";
+  nextBillingDate: string;
+  cardBrand: string;
+  cardLast4: string;
+  cardExpiry: string;
+  billingEmail: string;
+  companyLegalName: string;
+  taxId: string;
+  monthlyScansUsed: number;
+}
+
+export interface ReportShare {
+  id: string;
+  scanId: string;
+  shareToken: string;
+  hideRawEvidence: boolean;
+  isActive: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface WorkspaceSettings {
+  workspaceName: string;
+  defaultRateLimit: number;
+  customUserAgent: string;
+  oobServerDomain: string;
+  autoRedactPii: boolean;
+  emailAlerts: boolean;
+}
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  planTier: "Starter" | "Pro" | "Enterprise";
+  activeOrgId?: string;
+  role?: OrgRole;
+  isSuperAdmin?: boolean;
+}
+
+export interface BlockedPattern {
+  id: string;
+  pattern: string;
+  type: "domain" | "cidr" | "tld";
+  reason: string;
+  addedBy: string;
+  createdAt: string;
+}
+
+export interface GlobalModuleConfig {
+  moduleId: string;
+  name: string;
+  category: "recon" | "misconfig" | "injection" | "auth" | "framework" | "cve";
+  enabled: boolean;
+  version: string;
+  avgDurationMs: number;
+  falsePositiveRate: string;
+}
+
+export interface RbacPolicyRow {
+  id: string;
+  capability: string;
+  description: string;
+  roles: Record<OrgRole, boolean>;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  timestamp: string;
+  actorEmail: string;
+  actorRole: string;
+  orgName: string;
+  action: string;
+  target: string;
+  ipAddress: string;
+  severity: "info" | "warning" | "critical";
+}
+
+export interface CoverageEntry {
+  id: string;
+  scanId: string;
+  engineId: string;
+  category: string;
+  targetRef: string;
+  status: "tested" | "passed" | "failed" | "not_accessible" | "not_discovered" | "requires_access";
+  reason: string;
+  createdAt?: string | null;
+}
+
+export interface TestCaseResult {
+  id: string;
+  scanId: string;
+  engineId: string;
+  category: string;
+  name: string;
+  endpoint: string;
+  httpMethod: string;
+  status: "passed" | "failed" | "skipped" | "flaky";
+  expected: string;
+  actual: string;
+  durationMs: number;
+  assertions: string[];
+  createdAt?: string | null;
+}
+
+export interface PerformanceMetric {
+  id: string;
+  scanId: string;
+  endpoint: string;
+  httpMethod: string;
+  requestsCount: number;
+  failedCount: number;
+  errorRatePct: number;
+  avgMs: number;
+  p50Ms: number;
+  p90Ms: number;
+  p95Ms: number;
+  p99Ms: number;
+  throughputRps: number;
+  isBottleneck: boolean;
+  recommendation: string;
+}

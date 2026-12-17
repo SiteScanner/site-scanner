@@ -1,0 +1,22 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "SentinelScan Control Plane API"
+    api_prefix: str = "/api/v1"
+    database_url: str = "sqlite+aiosqlite:///./sentinelscan.db"
+    redis_url: str = "redis://localhost:6379/0"
+    jwt_secret: str = "change-me-in-production-sentinelscan-jwt-secret-32b"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 60 * 24 * 7
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    allow_local_dev_targets: bool = False
+    require_domain_verification: bool = False
+    default_user_agent: str = (
+        "SentinelScan-Authorized-Audit/1.0 (+https://sentinelscan.io/bot)"
+    )
+
+
+settings = Settings()
