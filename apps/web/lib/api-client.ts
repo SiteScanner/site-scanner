@@ -436,6 +436,15 @@ export const apiClient = {
     await httpJson(`/scans/${id}/cancel`, { method: "POST" });
   },
 
+  async triggerAiAudit(scanId: string): Promise<Scan> {
+    if (APP_CONFIG.useMock) {
+      const sc = mockStore.getScan(scanId);
+      if (!sc) throw new Error("Scan not found");
+      return sc;
+    }
+    return httpJson<Scan>(`/scans/${scanId}/ai-audit`, { method: "POST" });
+  },
+
   async getScanEvents(scanId: string): Promise<ScanEvent[]> {
     if (APP_CONFIG.useMock) return mockStore.getScanEvents(scanId);
     return httpJson<ScanEvent[]>(`/scans/${scanId}/events`);
@@ -476,6 +485,18 @@ export const apiClient = {
     const token = getStoredToken();
     const qs = token ? `&token=${encodeURIComponent(token)}` : "";
     return `${APP_CONFIG.apiBaseUrl}/scans/${scanId}/screenshot?viewport=${viewport}${qs}`;
+  },
+
+  getScanVideoUrl(scanId: string): string {
+    const token = getStoredToken();
+    const qs = token ? `?token=${encodeURIComponent(token)}` : "";
+    return `${APP_CONFIG.apiBaseUrl}/scans/${scanId}/video${qs}`;
+  },
+
+  getScanEvidenceUrl(scanId: string, filename: string): string {
+    const token = getStoredToken();
+    const qs = token ? `?token=${encodeURIComponent(token)}` : "";
+    return `${APP_CONFIG.apiBaseUrl}/scans/${scanId}/evidence/${encodeURIComponent(filename)}${qs}`;
   },
 
   async listAllFindings(): Promise<Finding[]> {

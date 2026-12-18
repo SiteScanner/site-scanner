@@ -74,6 +74,7 @@ async def seed_initial_data() -> None:
             created_at=now,
         )
         db.add(org)
+        await db.flush()
 
         user = UserModel(
             id="usr_owner",

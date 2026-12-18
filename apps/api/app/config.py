@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     default_user_agent: str = (
         "SentinelScan-Authorized-Audit/1.0 (+https://sentinelscan.io/bot)"
     )
+    gemini_api_key: str = ""
+    ai_model: str = "gemini-3.5-flash-lite"
+    ai_timeout_sec: int = 90
+    ai_max_evidence_chars: int = 45000
 
 
 settings = Settings()

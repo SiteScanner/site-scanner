@@ -59,7 +59,7 @@ export function ShareReportModal({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0a1033]/40 p-4 backdrop-blur-[1px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#15191e]/40 p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-report-title"
@@ -68,10 +68,10 @@ export function ShareReportModal({
       <div className="xz-panel relative z-10 w-full max-w-lg bg-white p-6">
         <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Link2 className="h-4 w-4 text-[#2457ff]" />
+            <Link2 className="h-4 w-4 text-[#d95d39]" />
             <h2
               id="share-report-title"
-              className="text-sm font-semibold text-[#0a1033]"
+              className="text-sm font-semibold text-[#15191e]"
             >
               Share security report
             </h2>
@@ -80,19 +80,19 @@ export function ShareReportModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-md p-1 text-[#64748b] transition hover:bg-[#f1f5f9] hover:text-[#0a1033]"
+            className="rounded-md p-1 text-[#60646c] transition hover:bg-[#f3f3f7] hover:text-[#15191e]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mb-4 text-xs text-[#64748b]">
+        <p className="mb-4 text-xs text-[#60646c]">
           Generate a read-only link for engineering teams, clients, or auditors.
         </p>
 
-        <div className="space-y-3 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-4">
+        <div className="space-y-3 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] p-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#0a1033]">Link expiry</span>
+            <span className="font-medium text-[#15191e]">Link expiry</span>
             <select
               value={expiryDays === null ? "never" : String(expiryDays)}
               onChange={(e) =>
@@ -111,10 +111,10 @@ export function ShareReportModal({
 
           <label className="flex cursor-pointer items-center justify-between gap-3 pt-1 text-xs">
             <div>
-              <div className="font-medium text-[#0a1033]">
+              <div className="font-medium text-[#15191e]">
                 Executive view (hide raw HTTP &amp; cURL)
               </div>
-              <div className="text-[11px] text-[#64748b]">
+              <div className="text-[11px] text-[#60646c]">
                 Share summary, severity, and remediation without raw payloads.
               </div>
             </div>
@@ -122,7 +122,7 @@ export function ShareReportModal({
               type="checkbox"
               checked={hideRawEvidence}
               onChange={(e) => setHideRawEvidence(e.target.checked)}
-              className="h-4 w-4 accent-[#2457ff]"
+              className="h-4 w-4 accent-[#d95d39]"
             />
           </label>
 
@@ -136,11 +136,11 @@ export function ShareReportModal({
         </div>
 
         <div className="mt-5 space-y-2">
-          <div className="text-xs font-semibold text-[#0a1033]">
+          <div className="text-xs font-semibold text-[#15191e]">
             Active links ({activeShares.length})
           </div>
           {activeShares.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#cbd5e1] p-4 text-center text-xs text-[#64748b]">
+            <div className="rounded-lg border border-dashed border-[#d1d5df] p-4 text-center text-xs text-[#60646c]">
               No active public links yet.
             </div>
           ) : (
@@ -149,13 +149,13 @@ export function ShareReportModal({
               return (
                 <div
                   key={sh.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e2e8f0] bg-white p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e4e6ec] bg-white p-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-mono text-xs font-medium text-[#2457ff]">
+                    <div className="truncate font-mono text-xs font-medium text-[#d95d39]">
                       /share/{sh.shareToken}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#64748b]">
+                    <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#60646c]">
                       <Shield className="h-3 w-3" />
                       {sh.hideRawEvidence ? "Executive view" : "Full technical"}
                       <span>·</span>
@@ -177,7 +177,7 @@ export function ShareReportModal({
                     <button
                       type="button"
                       onClick={() => handleRevoke(sh.id)}
-                      className="rounded-md p-1.5 text-[#64748b] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                      className="rounded-md p-1.5 text-[#60646c] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
                       title="Revoke link"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

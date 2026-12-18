@@ -35,7 +35,7 @@ export default function AdminModulesPage() {
       subtitle="Globally enable or pause deterministic security modules across all worker nodes."
       breadcrumb="Scanner Modules"
       actions={
-        <span className="rounded-md border border-[#e2e8f0] bg-white px-3 py-1.5 font-mono text-xs text-[#475569]">
+        <span className="rounded-md border border-[#e4e6ec] bg-white px-3 py-1.5 font-mono text-xs text-[#475569]">
           Active:{" "}
           <strong className="text-[#15803d]">
             {enabledCount}/{modules.length}
@@ -53,8 +53,8 @@ export default function AdminModulesPage() {
               className={cn(
                 "rounded-md border px-3 py-1 text-xs font-medium capitalize transition",
                 catFilter === cat
-                  ? "border-[#2457ff] bg-[#eef2ff] text-[#2457ff]"
-                  : "border-[#e2e8f0] bg-white text-[#64748b] hover:text-[#0a1033]"
+                  ? "border-[#d95d39] bg-[#fcf4f1] text-[#d95d39]"
+                  : "border-[#e4e6ec] bg-white text-[#60646c] hover:text-[#15191e]"
               )}
             >
               {cat}
@@ -67,7 +67,7 @@ export default function AdminModulesPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+              <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                 <th className="px-5 py-3">Module</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Engine version</th>
@@ -76,12 +76,12 @@ export default function AdminModulesPage() {
                 <th className="px-5 py-3 text-right">Global status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f5f9]">
+            <tbody className="divide-y divide-[#f3f3f7]">
               {filtered.map((m) => (
-                <tr key={m.moduleId} className="hover:bg-[#f8fafc]">
+                <tr key={m.moduleId} className="hover:bg-[#f9f9fb]">
                   <td className="px-5 py-3.5">
-                    <div className="font-semibold text-[#0a1033]">{m.name}</div>
-                    <div className="font-mono text-[11px] text-[#64748b]">
+                    <div className="font-semibold text-[#15191e]">{m.name}</div>
+                    <div className="font-mono text-[11px] text-[#60646c]">
                       {m.moduleId}
                     </div>
                   </td>
@@ -91,7 +91,7 @@ export default function AdminModulesPage() {
                   <td className="px-4 py-3.5 font-mono text-[#334155]">
                     {m.version}
                   </td>
-                  <td className="px-4 py-3.5 text-right font-mono text-[#64748b]">
+                  <td className="px-4 py-3.5 text-right font-mono text-[#60646c]">
                     {(m.avgDurationMs / 1000).toFixed(2)}s
                   </td>
                   <td className="px-4 py-3.5 text-right font-mono text-[#15803d]">
@@ -107,7 +107,7 @@ export default function AdminModulesPage() {
                       }
                       className={cn(
                         "relative inline-flex h-5 w-9 cursor-pointer items-center rounded-full p-0.5 transition-colors",
-                        m.enabled ? "bg-[#2457ff]" : "bg-[#cbd5e1]"
+                        m.enabled ? "bg-[#d95d39]" : "bg-[#d1d5df]"
                       )}
                     >
                       <span

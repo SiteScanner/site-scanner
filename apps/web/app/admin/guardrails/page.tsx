@@ -41,7 +41,7 @@ export default function AdminGuardrailsPage() {
     >
       {/* Add Blocklist Rule Form */}
       <form onSubmit={handleAdd} className="xz-panel mb-6 p-5">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#0a1033]">
+        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#15191e]">
           <ShieldBan className="h-4 w-4 text-[#dc2626]" />
           Add global blocklist rule
         </div>
@@ -93,7 +93,7 @@ export default function AdminGuardrailsPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+              <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                 <th className="px-5 py-3">Pattern</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Reason</th>
@@ -101,19 +101,19 @@ export default function AdminGuardrailsPage() {
                 <th className="px-5 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f5f9]">
+            <tbody className="divide-y divide-[#f3f3f7]">
               {patterns.map((p) => (
-                <tr key={p.id} className="hover:bg-[#f8fafc]">
+                <tr key={p.id} className="hover:bg-[#f9f9fb]">
                   <td className="px-5 py-3.5 font-mono font-semibold text-[#b91c1c]">
                     {p.pattern}
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-2 py-0.5 font-mono text-[10.5px] uppercase text-[#475569]">
+                    <span className="rounded border border-[#e4e6ec] bg-[#f9f9fb] px-2 py-0.5 font-mono text-[10.5px] uppercase text-[#475569]">
                       {p.type}
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-[#334155]">{p.reason}</td>
-                  <td className="px-4 py-3.5 font-mono text-[11px] text-[#64748b]">
+                  <td className="px-4 py-3.5 font-mono text-[11px] text-[#60646c]">
                     {p.addedBy} · {formatRelativeTime(p.createdAt)}
                   </td>
                   <td className="px-5 py-3.5 text-right">
@@ -121,7 +121,7 @@ export default function AdminGuardrailsPage() {
                       type="button"
                       onClick={() => apiClient.removeBlockedPattern(p.id)}
                       title="Remove rule"
-                      className="rounded-md p-1.5 text-[#94a3b8] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                      className="rounded-md p-1.5 text-[#8b8d98] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

@@ -31,12 +31,12 @@ export default function SettingsPage() {
       breadcrumb="Workspace settings"
     >
       <form onSubmit={handleSave} className="max-w-3xl">
-        <div className="xz-panel divide-y divide-[#f1f5f9]">
+        <div className="xz-panel divide-y divide-[#f3f3f7]">
           <div className="px-6 py-4">
-            <h2 className="text-[14px] font-semibold text-[#0a1033]">
+            <h2 className="text-[14px] font-semibold text-[#15191e]">
               Scanner &amp; workspace defaults
             </h2>
-            <p className="mt-0.5 text-xs text-[#64748b]">
+            <p className="mt-0.5 text-xs text-[#60646c]">
               Applied automatically to new scan runs unless overridden per
               target.
             </p>
@@ -112,12 +112,12 @@ export default function SettingsPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-4">
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] p-4">
               <div>
-                <div className="text-xs font-semibold text-[#0a1033]">
+                <div className="text-xs font-semibold text-[#15191e]">
                   Automatic evidence PII &amp; token redaction
                 </div>
-                <div className="mt-0.5 text-[11.5px] text-[#64748b]">
+                <div className="mt-0.5 text-[11.5px] text-[#60646c]">
                   Scrub Cookie, Authorization, JWTs, API keys, and emails before
                   storing reports.
                 </div>
@@ -133,7 +133,7 @@ export default function SettingsPage() {
                   })
                 }
                 className={`relative flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
-                  settings.autoRedactPii ? "bg-[#2457ff]" : "bg-[#cbd5e1]"
+                  settings.autoRedactPii ? "bg-[#d95d39]" : "bg-[#d1d5df]"
                 }`}
               >
                 <span
@@ -145,7 +145,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 bg-[#f8fafc]/60 px-6 py-3.5">
+          <div className="flex items-center gap-3 bg-[#f9f9fb]/60 px-6 py-3.5">
             <button
               type="submit"
               className="xz-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs"

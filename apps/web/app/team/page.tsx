@@ -32,7 +32,7 @@ const ROLE_META: Record<
   owner: {
     label: "Owner",
     shortDesc: "Full organization control, billing, domains, and RBAC.",
-    badgeCls: "border-[#c7d4ff] bg-[#eef2ff] text-[#2457ff]",
+    badgeCls: "border-[#ecc5b8] bg-[#fcf4f1] text-[#d95d39]",
   },
   manager: {
     label: "Manager",
@@ -52,7 +52,7 @@ const ROLE_META: Record<
   viewer: {
     label: "Viewer",
     shortDesc: "Read-only access to executive dashboards and security reports.",
-    badgeCls: "border-[#e2e8f0] bg-[#f8fafc] text-[#475569]",
+    badgeCls: "border-[#e4e6ec] bg-[#f9f9fb] text-[#475569]",
   },
 };
 
@@ -246,9 +246,9 @@ export default function TeamPage() {
       }
     >
       {/* Unified 4-Column Metric Strip */}
-      <section className="mb-6 grid grid-cols-2 divide-y divide-[#e2e8f0] overflow-hidden rounded-[10px] border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <section className="mb-6 grid grid-cols-2 divide-y divide-[#e4e6ec] overflow-hidden rounded-[10px] border border-[#e4e6ec] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#64748b]">
+          <div className="text-xs font-medium text-[#60646c]">
             Active members
           </div>
           <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
@@ -256,7 +256,7 @@ export default function TeamPage() {
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#64748b]">
+          <div className="text-xs font-medium text-[#60646c]">
             Pending invites
           </div>
           <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
@@ -264,7 +264,7 @@ export default function TeamPage() {
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#64748b]">
+          <div className="text-xs font-medium text-[#60646c]">
             Managers &amp; QA
           </div>
           <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
@@ -272,7 +272,7 @@ export default function TeamPage() {
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#64748b]">Developers</div>
+          <div className="text-xs font-medium text-[#60646c]">Developers</div>
           <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
             {devCount}
           </div>
@@ -284,7 +284,7 @@ export default function TeamPage() {
       )}
 
       {/* Underlined Section Tabs */}
-      <div className="mb-5 flex items-center gap-6 border-b border-[#e2e8f0]">
+      <div className="mb-5 flex items-center gap-6 border-b border-[#e4e6ec]">
         {[
           { id: "members" as const, label: "Members", count: activeMembers.length },
           {
@@ -303,8 +303,8 @@ export default function TeamPage() {
               className={cn(
                 "relative inline-flex items-center gap-2 pb-3 text-[13px] font-medium transition-colors",
                 active
-                  ? "font-semibold text-[#0a1033] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#2457ff]"
-                  : "text-[#64748b] hover:text-[#0a1033]"
+                  ? "font-semibold text-[#15191e] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#d95d39]"
+                  : "text-[#60646c] hover:text-[#15191e]"
               )}
             >
               <span>{tab.label}</span>
@@ -313,8 +313,8 @@ export default function TeamPage() {
                   className={cn(
                     "rounded px-1.5 py-0.5 font-mono text-[10.5px]",
                     active
-                      ? "bg-[#eef2ff] font-semibold text-[#2457ff]"
-                      : "bg-[#f1f5f9] text-[#64748b]"
+                      ? "bg-[#fcf4f1] font-semibold text-[#d95d39]"
+                      : "bg-[#f3f3f7] text-[#60646c]"
                   )}
                 >
                   {tab.count}
@@ -330,7 +330,7 @@ export default function TeamPage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b8d98]" />
               <input
                 type="text"
                 placeholder="Search by name, email, or squad..."
@@ -359,7 +359,7 @@ export default function TeamPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+                  <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                     <th className="px-5 py-3">Member</th>
                     <th className="px-4 py-3">Squad / Dept</th>
                     <th className="px-4 py-3">Role</th>
@@ -368,24 +368,24 @@ export default function TeamPage() {
                     <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f1f5f9] text-[13px]">
+                <tbody className="divide-y divide-[#f3f3f7] text-[13px]">
                   {filteredActive.map((m) => {
                     const assignedCount = openFindingsByMember.get(m.id) ?? 0;
                     return (
                       <tr
                         key={m.id}
-                        className="transition-colors hover:bg-[#f8fafc]"
+                        className="transition-colors hover:bg-[#f9f9fb]"
                       >
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a1033] text-[11px] font-bold text-white">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#15191e] text-[11px] font-bold text-white">
                               {getInitials(m.name)}
                             </span>
                             <div className="min-w-0">
-                              <div className="font-semibold text-[#0a1033]">
+                              <div className="font-semibold text-[#15191e]">
                                 {m.name}
                               </div>
-                              <div className="font-mono text-[11px] text-[#64748b]">
+                              <div className="font-mono text-[11px] text-[#60646c]">
                                 {m.email}
                               </div>
                             </div>
@@ -426,10 +426,10 @@ export default function TeamPage() {
                               {assignedCount}
                             </span>
                           ) : (
-                            <span className="text-[#94a3b8]">0</span>
+                            <span className="text-[#8b8d98]">0</span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-[11.5px] text-[#64748b]">
+                        <td className="px-4 py-3.5 font-mono text-[11.5px] text-[#60646c]">
                           {m.lastActiveAt
                             ? formatRelativeTime(m.lastActiveAt)
                             : "—"}
@@ -440,7 +440,7 @@ export default function TeamPage() {
                               type="button"
                               onClick={() => handleRemove(m.id)}
                               title={`Remove ${m.name}`}
-                              className="rounded-md p-1.5 text-[#94a3b8] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                              className="rounded-md p-1.5 text-[#8b8d98] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -461,11 +461,11 @@ export default function TeamPage() {
         <div className="xz-panel overflow-hidden">
           {pendingInvites.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <Mail className="h-6 w-6 text-[#94a3b8]" />
-              <div className="mt-2 text-sm font-semibold text-[#0a1033]">
+              <Mail className="h-6 w-6 text-[#8b8d98]" />
+              <div className="mt-2 text-sm font-semibold text-[#15191e]">
                 No pending invitations
               </div>
-              <p className="mt-1 text-xs text-[#64748b]">
+              <p className="mt-1 text-xs text-[#60646c]">
                 Invite Managers, QA engineers, or Developers to collaborate on
                 scans and findings.
               </p>
@@ -479,7 +479,7 @@ export default function TeamPage() {
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-[#f1f5f9]">
+            <div className="divide-y divide-[#f3f3f7]">
               {pendingInvites.map((inv) => {
                 const inviteUrl = `${origin}/register?invite=${inv.inviteToken ?? inv.id}&org=${org?.slug ?? "workspace"}`;
                 return (
@@ -488,12 +488,12 @@ export default function TeamPage() {
                     className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-[#cbd5e1] bg-[#f8fafc] text-[11px] font-semibold text-[#64748b]">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-[#d1d5df] bg-[#f9f9fb] text-[11px] font-semibold text-[#60646c]">
                         {getInitials(inv.name)}
                       </span>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-[#0a1033]">
+                          <span className="text-sm font-semibold text-[#15191e]">
                             {inv.name}
                           </span>
                           <span
@@ -509,7 +509,7 @@ export default function TeamPage() {
                             Invited
                           </span>
                         </div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#64748b]">
+                        <div className="mt-0.5 font-mono text-[11px] text-[#60646c]">
                           {inv.email}
                           {inv.department ? ` · ${inv.department}` : ""} · Sent{" "}
                           {formatRelativeTime(inv.joinedAt)}
@@ -531,7 +531,7 @@ export default function TeamPage() {
                         type="button"
                         onClick={() => handleRemove(inv.id)}
                         title="Revoke invitation"
-                        className="rounded-md p-1.5 text-[#94a3b8] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                        className="rounded-md p-1.5 text-[#8b8d98] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -550,7 +550,7 @@ export default function TeamPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[740px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+                <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                   <th className="px-5 py-3">Capability</th>
                   <th className="px-4 py-3 text-center">Owner</th>
                   <th className="px-4 py-3 text-center">Manager</th>
@@ -559,10 +559,10 @@ export default function TeamPage() {
                   <th className="px-4 py-3 text-center">Viewer</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f5f9]">
+              <tbody className="divide-y divide-[#f3f3f7]">
                 {(rbacPolicies.length > 0 ? rbacPolicies : PERMISSION_MATRIX).map((row) => (
-                  <tr key={row.capability} className="hover:bg-[#f8fafc]">
-                    <td className="px-5 py-3.5 font-medium text-[#0a1033]">
+                  <tr key={row.capability} className="hover:bg-[#f9f9fb]">
+                    <td className="px-5 py-3.5 font-medium text-[#15191e]">
                       {row.capability}
                     </td>
                     {(
@@ -572,7 +572,7 @@ export default function TeamPage() {
                         {row.roles[r] ? (
                           <Check className="mx-auto h-4 w-4 text-[#16a34a]" />
                         ) : (
-                          <Minus className="mx-auto h-3.5 w-3.5 text-[#cbd5e1]" />
+                          <Minus className="mx-auto h-3.5 w-3.5 text-[#d1d5df]" />
                         )}
                       </td>
                     ))}
@@ -587,7 +587,7 @@ export default function TeamPage() {
       {/* INVITE TEAM MEMBER MODAL */}
       {inviteOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0a1033]/40 p-4 backdrop-blur-[1px]"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#15191e]/40 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="invite-member-title"
@@ -601,15 +601,15 @@ export default function TeamPage() {
             onSubmit={handleInviteSubmit}
             className="xz-panel relative z-10 w-full max-w-lg bg-white"
           >
-            <div className="flex items-center justify-between border-b border-[#e2e8f0] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#e4e6ec] px-6 py-4">
               <div>
                 <h2
                   id="invite-member-title"
-                  className="text-sm font-semibold text-[#0a1033]"
+                  className="text-sm font-semibold text-[#15191e]"
                 >
                   Invite team member
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748b]">
+                <p className="mt-0.5 text-xs text-[#60646c]">
                   Add a Manager, QA Engineer, or Developer to{" "}
                   {org?.name ?? "your organization"}.
                 </p>
@@ -617,7 +617,7 @@ export default function TeamPage() {
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}
-                className="rounded-md p-1 text-[#64748b] hover:bg-[#f1f5f9]"
+                className="rounded-md p-1 text-[#60646c] hover:bg-[#f3f3f7]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -682,14 +682,14 @@ export default function TeamPage() {
                           className={cn(
                             "rounded-lg border p-3 text-left transition",
                             active
-                              ? "border-[#2457ff] bg-[#eef2ff]"
-                              : "border-[#e2e8f0] bg-white hover:border-[#cbd5e1]"
+                              ? "border-[#d95d39] bg-[#fcf4f1]"
+                              : "border-[#e4e6ec] bg-white hover:border-[#d1d5df]"
                           )}
                         >
-                          <div className="text-xs font-semibold text-[#0a1033]">
+                          <div className="text-xs font-semibold text-[#15191e]">
                             {meta.label}
                           </div>
-                          <div className="mt-0.5 text-[11px] leading-snug text-[#64748b]">
+                          <div className="mt-0.5 text-[11px] leading-snug text-[#60646c]">
                             {meta.shortDesc}
                           </div>
                         </button>
@@ -706,7 +706,7 @@ export default function TeamPage() {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-[#e2e8f0] bg-[#f8fafc] px-6 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-[#e4e6ec] bg-[#f9f9fb] px-6 py-3.5">
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}

@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/badges";
 import { humanizeFinding } from "@/lib/report-humanizer";
 import { CopyButton } from "@/components/ui/copy-button";
-import type { Finding, FindingStatus, TeamMember } from "@/lib/types";
+import type { AiFindingPatch, Finding, FindingStatus, TeamMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** Extract HTTP method from rawRequest or curlPoc */
@@ -75,8 +75,8 @@ function HighlightedCode({
             content = (
               <>
                 <span className="font-semibold text-[#7dd3fc]">{parts[0]}</span>{" "}
-                <span className="text-[#f8fafc]">{parts[1] ?? ""}</span>{" "}
-                <span className="text-[#94a3b8]">{parts.slice(2).join(" ")}</span>
+                <span className="text-[#f9f9fb]">{parts[1] ?? ""}</span>{" "}
+                <span className="text-[#8b8d98]">{parts.slice(2).join(" ")}</span>
               </>
             );
           } else {
@@ -86,9 +86,9 @@ function HighlightedCode({
               const val = line.slice(colonIdx + 1);
               content = (
                 <>
-                  <span className="text-[#a5b8ff]">{key}</span>
-                  <span className="text-[#64748b]">:</span>
-                  <span className="text-[#e2e8f0]">{val}</span>
+                  <span className="text-[#e8a894]">{key}</span>
+                  <span className="text-[#60646c]">:</span>
+                  <span className="text-[#e4e6ec]">{val}</span>
                 </>
               );
             } else if (line.includes("[REDACTED]")) {
@@ -109,7 +109,7 @@ function HighlightedCode({
                     : "text-[#4ade80]";
             content = (
               <>
-                <span className="text-[#94a3b8]">{parts[0]}</span>{" "}
+                <span className="text-[#8b8d98]">{parts[0]}</span>{" "}
                 <span className={cn("font-semibold", statusColor)}>
                   {parts.slice(1).join(" ")}
                 </span>
@@ -122,9 +122,9 @@ function HighlightedCode({
               const val = line.slice(colonIdx + 1);
               content = (
                 <>
-                  <span className="text-[#a5b8ff]">{key}</span>
-                  <span className="text-[#64748b]">:</span>
-                  <span className="text-[#e2e8f0]">{val}</span>
+                  <span className="text-[#e8a894]">{key}</span>
+                  <span className="text-[#60646c]">:</span>
+                  <span className="text-[#e4e6ec]">{val}</span>
                 </>
               );
             }
@@ -134,7 +134,7 @@ function HighlightedCode({
             content = (
               <>
                 <span className="font-semibold text-[#4ade80]">curl</span>
-                <span className="text-[#e2e8f0]">{line.slice(line.indexOf("curl") + 4)}</span>
+                <span className="text-[#e4e6ec]">{line.slice(line.indexOf("curl") + 4)}</span>
               </>
             );
           } else if (line.trim().startsWith("-H ") || line.trim().startsWith("-d ") || line.trim().startsWith("--")) {
@@ -147,7 +147,7 @@ function HighlightedCode({
               <>
                 {indent}
                 <span className="text-[#7dd3fc]">{flag}</span>
-                <span className="text-[#e2e8f0]">{rest}</span>
+                <span className="text-[#e4e6ec]">{rest}</span>
               </>
             );
           }
@@ -161,7 +161,7 @@ function HighlightedCode({
             <span className="mr-4 w-6 shrink-0 select-none text-right text-[11px] text-[#475569]">
               {i + 1}
             </span>
-            <span className="whitespace-pre text-[#e2e8f0]">{content}</span>
+            <span className="whitespace-pre text-[#e4e6ec]">{content}</span>
           </div>
         );
       })}
@@ -170,7 +170,7 @@ function HighlightedCode({
 }
 
 const METHOD_BADGE: Record<string, string> = {
-  GET: "bg-[#eef2ff] text-[#2457ff] border-[#c7d4ff]",
+  GET: "bg-[#fcf4f1] text-[#d95d39] border-[#ecc5b8]",
   POST: "bg-[#f0fdf4] text-[#15803d] border-[#bbf7d0]",
   PUT: "bg-[#fffbeb] text-[#b45309] border-[#fde68a]",
   PATCH: "bg-[#fffbeb] text-[#b45309] border-[#fde68a]",
@@ -179,6 +179,7 @@ const METHOD_BADGE: Record<string, string> = {
 
 export function FindingDrawer({
   finding,
+  aiPatch = null,
   findingIndex,
   totalFindings,
   teamMembers = [],
@@ -188,6 +189,7 @@ export function FindingDrawer({
   onUpdate,
 }: {
   finding: Finding | null;
+  aiPatch?: AiFindingPatch | null;
   findingIndex?: number;
   totalFindings?: number;
   teamMembers?: TeamMember[];
@@ -272,7 +274,7 @@ export function FindingDrawer({
             transition={{ duration: 0.18 }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-[#0a1033]/40 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#15191e]/40 backdrop-blur-[2px]"
           />
 
           {/* Panel */}
@@ -281,7 +283,7 @@ export function FindingDrawer({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 32, opacity: 0 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-full w-full max-w-[760px] flex-col overflow-hidden bg-[#f6f7fb] shadow-[-24px_0_60px_-20px_rgba(10,16,51,0.35)] sm:rounded-l-[24px]"
+            className="relative z-10 flex h-full w-full max-w-[760px] flex-col overflow-hidden bg-[#f9f9fb] shadow-[-24px_0_60px_-20px_rgba(21,25,30,0.35)] sm:rounded-l-[24px]"
           >
             {(() => {
               const method = extractHttpMethod(finding);
@@ -329,7 +331,7 @@ export function FindingDrawer({
                                 onClick={() => onNavigate("prev")}
                                 aria-label="Previous finding"
                                 title="Previous finding (←)"
-                                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#545f75] shadow-sm ring-1 ring-black/5 transition hover:text-[#0a1033] disabled:opacity-40"
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#60646c] shadow-sm ring-1 ring-black/5 transition hover:text-[#15191e] disabled:opacity-40"
                               >
                                 <ChevronLeft className="h-4 w-4" />
                               </button>
@@ -339,11 +341,11 @@ export function FindingDrawer({
                                 onClick={() => onNavigate("next")}
                                 aria-label="Next finding"
                                 title="Next finding (→)"
-                                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#545f75] shadow-sm ring-1 ring-black/5 transition hover:text-[#0a1033] disabled:opacity-40"
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#60646c] shadow-sm ring-1 ring-black/5 transition hover:text-[#15191e] disabled:opacity-40"
                               >
                                 <ChevronRight className="h-4 w-4" />
                               </button>
-                              <span className="ml-1 text-[13px] font-semibold text-[#545f75] tabular-nums">
+                              <span className="ml-1 text-[13px] font-semibold text-[#60646c] tabular-nums">
                                 Issue {findingIndex + 1} of {totalFindings}
                               </span>
                             </>
@@ -354,7 +356,7 @@ export function FindingDrawer({
                         onClick={onClose}
                         aria-label="Close"
                         title="Close (Esc)"
-                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#545f75] shadow-sm ring-1 ring-black/5 transition hover:text-[#0a1033]"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#60646c] shadow-sm ring-1 ring-black/5 transition hover:text-[#15191e]"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -371,36 +373,36 @@ export function FindingDrawer({
                       </span>
                       <span
                         title={`CVSS 3.1 vector: ${finding.cvssVector}`}
-                        className="rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-[#0a1033] ring-1 ring-black/5"
+                        className="rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-[#15191e] ring-1 ring-black/5"
                       >
                         CVSS {finding.cvssScore.toFixed(1)}
                       </span>
                       <ConfidenceBadge confidence={finding.confidence} />
                       <FindingStatusBadge status={finding.status} />
-                      <span className="text-[12.5px] font-medium text-[#8792a5]">
+                      <span className="text-[12.5px] font-medium text-[#8b8d98]">
                         {finding.category}
                       </span>
                     </div>
 
                     <h2
                       id="finding-drawer-title"
-                      className="mt-3 text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-[#0a1033]"
+                      className="mt-3 text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-[#15191e]"
                     >
                       {finding.title}
                     </h2>
                     <p className="mt-2 text-[15px] leading-relaxed text-[#3b4556]">
                       {h.plainTitle}
-                      <span className="text-[#8792a5]"> · {h.affectedArea}</span>
+                      <span className="text-[#8b8d98]"> · {h.affectedArea}</span>
                     </p>
                   </div>
 
                   {/* ---------- Body ---------- */}
                   <div className="flex-1 space-y-4 overflow-y-auto px-5 pb-8 pt-1 sm:px-7">
                     {/* 1. What's wrong */}
-                    <DrawerSection step={1} icon={Lightbulb} color="#2457ff" title="What's wrong, and why it matters">
+                    <DrawerSection step={1} icon={Lightbulb} color="#d95d39" title="What's wrong, and why it matters">
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                          <div className="text-[12.5px] font-bold text-[#0a1033]">The problem</div>
+                          <div className="text-[12.5px] font-bold text-[#15191e]">The problem</div>
                           <p className="mt-1 text-[14px] leading-relaxed text-[#3b4556]">
                             {h.whatIsWrong}
                           </p>
@@ -425,17 +427,38 @@ export function FindingDrawer({
                         text={finding.remediationMd}
                         className="text-[14px] leading-[1.7] text-[#1f2740]"
                       />
+                      {aiPatch && (
+                        <div className="mt-4 overflow-hidden rounded-2xl border border-[#f2d6cc] bg-[#fcf4f1]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f2d6cc] px-4 py-2.5">
+                            <span className="text-[12px] font-bold text-[#d95d39]">
+                              AI Stack Patch ({aiPatch.stack}) &middot; {aiPatch.triageConfidence.replace(/_/g, " ")}
+                            </span>
+                            <CopyButton text={aiPatch.codePatch} label="Copy patch" />
+                          </div>
+                          <div className="space-y-2.5 p-4">
+                            <p className="text-[13px] text-[#15191e]">{aiPatch.rootCause}</p>
+                            <pre className="overflow-x-auto rounded-xl border border-[#272c33] bg-[#15191e] p-3 font-mono text-[12px] leading-relaxed text-[#f3f3f7]">
+                              <code>{aiPatch.codePatch}</code>
+                            </pre>
+                            {aiPatch.verificationStep && (
+                              <p className="font-mono text-[11.5px] text-[#60646c]">
+                                Verify: {aiPatch.verificationStep}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </DrawerSection>
 
                     {/* 3. Proof */}
                     <DrawerSection
                       step={3}
                       icon={ShieldCheck}
-                      color="#7c5cff"
+                      color="#2c323b"
                       title="Proof it's real"
                       aside={
                         finding.classification ? (
-                          <span className="rounded-full bg-[#f1edff] px-2.5 py-1 text-[11.5px] font-bold uppercase text-[#7c5cff]">
+                          <span className="rounded-full bg-[#f1edff] px-2.5 py-1 text-[11.5px] font-bold uppercase text-[#2c323b]">
                             {finding.classification.replace(/_/g, " ")}
                             {typeof finding.confidenceScore === "number"
                               ? ` · ${Math.round(finding.confidenceScore * 100)}%`
@@ -445,10 +468,10 @@ export function FindingDrawer({
                       }
                     >
                       <div className="rounded-2xl border border-[#e4e1ff] bg-[#faf9ff] px-4 py-3.5">
-                        <div className="text-[12px] font-bold text-[#7c5cff]">
+                        <div className="text-[12px] font-bold text-[#2c323b]">
                           What the scanner observed
                         </div>
-                        <p className="mt-1 text-[14px] font-medium leading-relaxed text-[#0a1033]">
+                        <p className="mt-1 text-[14px] font-medium leading-relaxed text-[#15191e]">
                           {finding.proofSignal}
                         </p>
                         {oob && (
@@ -459,13 +482,13 @@ export function FindingDrawer({
                                 {oob.protocol} callback received
                               </span>
                               {oob.originIp && (
-                                <span className="text-[#545f75]">
-                                  From <strong className="text-[#0a1033]">{oob.originIp}</strong>
+                                <span className="text-[#60646c]">
+                                  From <strong className="text-[#15191e]">{oob.originIp}</strong>
                                 </span>
                               )}
                               {oob.latency && (
-                                <span className="text-[#545f75]">
-                                  In <strong className="text-[#0a1033]">{oob.latency}</strong>
+                                <span className="text-[#60646c]">
+                                  In <strong className="text-[#15191e]">{oob.latency}</strong>
                                 </span>
                               )}
                             </div>
@@ -480,13 +503,13 @@ export function FindingDrawer({
                         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div className="rounded-2xl bg-[#e7f8f5] p-4">
                             <div className="text-[12px] font-bold text-[#0b8f83]">Expected</div>
-                            <div className="mt-1 text-[13.5px] leading-relaxed text-[#0a1033]">
+                            <div className="mt-1 text-[13.5px] leading-relaxed text-[#15191e]">
                               {finding.expectedResult || "—"}
                             </div>
                           </div>
                           <div className="rounded-2xl bg-[#fff1f3] p-4">
                             <div className="text-[12px] font-bold text-[#e11d48]">What actually happened</div>
-                            <div className="mt-1 text-[13.5px] leading-relaxed text-[#0a1033]">
+                            <div className="mt-1 text-[13.5px] leading-relaxed text-[#15191e]">
                               {finding.actualResult || finding.proofSignal}
                             </div>
                           </div>
@@ -502,16 +525,16 @@ export function FindingDrawer({
                       title="Where it is"
                       aside={<CopyButton text={finding.affectedUrl} label="Copy URL" />}
                     >
-                      <div className="flex items-start gap-2.5 rounded-2xl bg-[#f6f7fb] px-4 py-3">
+                      <div className="flex items-start gap-2.5 rounded-2xl bg-[#f9f9fb] px-4 py-3">
                         <span
                           className={cn(
                             "mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] font-bold",
-                            METHOD_BADGE[method] ?? "border-[#e6e8f0] bg-white text-[#3b4556]"
+                            METHOD_BADGE[method] ?? "border-[#e4e6ec] bg-white text-[#3b4556]"
                           )}
                         >
                           {method}
                         </span>
-                        <code className="min-w-0 flex-1 break-all font-mono text-[13px] font-medium text-[#0a1033]">
+                        <code className="min-w-0 flex-1 break-all font-mono text-[13px] font-medium text-[#15191e]">
                           {finding.affectedUrl}
                         </code>
                       </div>
@@ -529,18 +552,18 @@ export function FindingDrawer({
                         </div>
                       </dl>
 
-                      <details className="group mt-4 rounded-2xl bg-[#f6f7fb] px-4 py-3">
-                        <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-bold text-[#0a1033] [&::-webkit-details-marker]:hidden">
+                      <details className="group mt-4 rounded-2xl bg-[#f9f9fb] px-4 py-3">
+                        <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-bold text-[#15191e] [&::-webkit-details-marker]:hidden">
                           Technical detail for engineers
-                          <ChevronRight className="h-4 w-4 text-[#8792a5] transition-transform group-open:rotate-90" />
+                          <ChevronRight className="h-4 w-4 text-[#8b8d98] transition-transform group-open:rotate-90" />
                         </summary>
                         <div className="mt-3 space-y-3 text-[13.5px] leading-relaxed text-[#3b4556]">
                           <p>{finding.description}</p>
                           <p>
-                            <strong className="text-[#0a1033]">Impact: </strong>
+                            <strong className="text-[#15191e]">Impact: </strong>
                             {finding.impact}
                           </p>
-                          <p className="break-all font-mono text-[11.5px] text-[#8792a5]">
+                          <p className="break-all font-mono text-[11.5px] text-[#8b8d98]">
                             {finding.cvssVector}
                           </p>
                         </div>
@@ -548,12 +571,12 @@ export function FindingDrawer({
                     </DrawerSection>
 
                     {/* 5. Reproduce */}
-                    <DrawerSection step={5} icon={Terminal} color="#0a1033" title="Reproduce it">
+                    <DrawerSection step={5} icon={Terminal} color="#15191e" title="Reproduce it">
                       {finding.stepsToReproduce && finding.stepsToReproduce.length > 0 && (
                         <ol className="mb-4 space-y-2">
                           {finding.stepsToReproduce.map((st, idx) => (
                             <li key={idx} className="flex gap-3 text-[13.5px] text-[#3b4556]">
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#eef2ff] text-[12px] font-bold text-[#2457ff]">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#fcf4f1] text-[12px] font-bold text-[#d95d39]">
                                 {idx + 1}
                               </span>
                               <span className="min-w-0 break-words pt-0.5">{st}</span>
@@ -582,7 +605,7 @@ export function FindingDrawer({
                                   className={cn(
                                     "rounded-full px-3 py-1 text-[12px] font-semibold transition",
                                     active
-                                      ? "bg-[#2457ff] text-white"
+                                      ? "bg-[#d95d39] text-white"
                                       : "text-[#a5b0cc] hover:text-white"
                                   )}
                                 >
@@ -596,7 +619,7 @@ export function FindingDrawer({
                               type="button"
                               onClick={() => setExpandedCode((v) => !v)}
                               aria-label={expandedCode ? "Collapse code" : "Expand code"}
-                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-medium text-[#cbd5e1] transition hover:bg-white/10 hover:text-white"
+                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-medium text-[#d1d5df] transition hover:bg-white/10 hover:text-white"
                             >
                               {expandedCode ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
                               <span className="hidden sm:inline">{expandedCode ? "Compact" : "Expand"}</span>
@@ -616,7 +639,7 @@ export function FindingDrawer({
                         </div>
 
                         {finding.evidence.redactedFields.length > 0 && (
-                          <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-1.5 text-[11.5px] text-[#a5b8ff]">
+                          <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-1.5 text-[11.5px] text-[#e8a894]">
                             <Lock className="h-3 w-3 shrink-0" />
                             Redacted for safety: {finding.evidence.redactedFields.join(", ")}
                           </div>
@@ -647,7 +670,7 @@ export function FindingDrawer({
                               label="Copy test"
                             />
                           </div>
-                          <pre className="overflow-x-auto border-t border-white/10 p-4 font-mono text-[11.5px] leading-relaxed text-[#e2e8f0]">
+                          <pre className="overflow-x-auto border-t border-white/10 p-4 font-mono text-[11.5px] leading-relaxed text-[#e4e6ec]">
                             {finding.regressionTestCode}
                           </pre>
                         </details>
@@ -659,7 +682,7 @@ export function FindingDrawer({
                       <DrawerSection
                         step={6}
                         icon={ClipboardCheck}
-                        color="#2457ff"
+                        color="#d95d39"
                         title="Track the fix"
                         aside={
                           saving || justSaved ? (
@@ -670,7 +693,7 @@ export function FindingDrawer({
                           ) : undefined
                         }
                       >
-                        <div className="text-[12.5px] font-bold text-[#0a1033]">Status</div>
+                        <div className="text-[12.5px] font-bold text-[#15191e]">Status</div>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {(
                             [
@@ -689,8 +712,8 @@ export function FindingDrawer({
                               className={cn(
                                 "rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition",
                                 finding.status === st.id
-                                  ? "border-[#2457ff] bg-[#2457ff] text-white shadow-[0_6px_14px_-6px_rgba(36,87,255,0.8)]"
-                                  : "border-[#e6e8f0] bg-white text-[#3b4556] hover:border-[#d3d8e4]"
+                                  ? "border-[#d95d39] bg-[#d95d39] text-white shadow-[0_6px_14px_-6px_rgba(21,25,30,0.8)]"
+                                  : "border-[#e4e6ec] bg-white text-[#3b4556] hover:border-[#d3d8e4]"
                               )}
                             >
                               {st.label}
@@ -700,7 +723,7 @@ export function FindingDrawer({
 
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
                           <div>
-                            <label htmlFor="finding-owner" className="mb-1.5 block text-[12.5px] font-bold text-[#0a1033]">
+                            <label htmlFor="finding-owner" className="mb-1.5 block text-[12.5px] font-bold text-[#15191e]">
                               Owner
                             </label>
                             <select
@@ -729,7 +752,7 @@ export function FindingDrawer({
                             </select>
                           </div>
                           <div>
-                            <label htmlFor="finding-note" className="mb-1.5 block text-[12.5px] font-bold text-[#0a1033]">
+                            <label htmlFor="finding-note" className="mb-1.5 block text-[12.5px] font-bold text-[#15191e]">
                               Ticket or fix note
                             </label>
                             <div className="flex gap-2">
@@ -771,9 +794,9 @@ const SEV_TONE: Record<
 > = {
   critical: { label: "Critical", color: "#f43f5e", soft: "#fff1f3", ink: "#e11d48" },
   high: { label: "High", color: "#f59e0b", soft: "#fff6e6", ink: "#b45309" },
-  medium: { label: "Medium", color: "#7c5cff", soft: "#f3f0ff", ink: "#6d4aff" },
-  low: { label: "Low", color: "#2457ff", soft: "#eef2ff", ink: "#2457ff" },
-  info: { label: "Info", color: "#8792a5", soft: "#f1f3f7", ink: "#545f75" },
+  medium: { label: "Medium", color: "#2c323b", soft: "#f3f0ff", ink: "#6d4aff" },
+  low: { label: "Low", color: "#d95d39", soft: "#fcf4f1", ink: "#d95d39" },
+  info: { label: "Info", color: "#8b8d98", soft: "#f1f3f7", ink: "#60646c" },
 };
 
 function DrawerSection({
@@ -792,9 +815,9 @@ function DrawerSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[20px] bg-white p-5 shadow-[0_2px_8px_-2px_rgba(10,16,51,0.06)] ring-1 ring-black/[0.04] sm:p-6">
+    <section className="rounded-[20px] bg-white p-5 shadow-[0_2px_8px_-2px_rgba(21,25,30,0.06)] ring-1 ring-black/[0.04] sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="flex items-center gap-3 text-[16px] font-extrabold tracking-[-0.02em] text-[#0a1033]">
+        <h3 className="flex items-center gap-3 text-[16px] font-extrabold tracking-[-0.02em] text-[#15191e]">
           <span
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white"
             style={{ backgroundColor: color }}
@@ -825,10 +848,10 @@ function Fact({
 }) {
   return (
     <div>
-      <dt className="text-[12px] font-medium text-[#8792a5]">{label}</dt>
+      <dt className="text-[12px] font-medium text-[#8b8d98]">{label}</dt>
       <dd
         className={cn(
-          "mt-0.5 text-[13.5px] font-semibold text-[#0a1033]",
+          "mt-0.5 text-[13.5px] font-semibold text-[#15191e]",
           mono && "font-mono text-[12.5px]"
         )}
       >

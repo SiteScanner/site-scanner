@@ -141,7 +141,7 @@ export function CreditCard3D({
   const surfaceGradient = cleanBrand.includes("master")
     ? "from-[#171923] via-[#1f2433] to-[#0b0d14]"
     : cleanBrand.includes("amex")
-      ? "from-[#1e293b] via-[#334155] to-[#0a1033]"
+      ? "from-[#1e293b] via-[#334155] to-[#15191e]"
       : "from-[#0c1f4d] via-[#1a3c8f] to-[#0a1638]";
 
   const cleanLast4 = (last4 || "4242").slice(-4).padStart(4, "•");
@@ -242,8 +242,8 @@ export function CreditCard3D({
               <div className="mt-1 h-9 w-full bg-[#050811]" />
 
               <div className="px-5">
-                <div className="flex items-center justify-between rounded bg-white/90 px-3 py-2 text-[#0a1033]">
-                  <span className="font-mono text-[10px] italic tracking-wider text-[#64748b]">
+                <div className="flex items-center justify-between rounded bg-white/90 px-3 py-2 text-[#15191e]">
+                  <span className="font-mono text-[10px] italic tracking-wider text-[#60646c]">
                     Tokenized via Stripe
                   </span>
                   <span className="font-mono text-xs font-bold tracking-widest">
@@ -269,18 +269,18 @@ export function CreditCard3D({
       </div>
 
       {/* PCI-DSS / Stripe Security Reassurance + Flip Control */}
-      <div className="mx-auto flex max-w-[360px] items-center justify-between gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[11px] text-[#475569]">
+      <div className="mx-auto flex max-w-[360px] items-center justify-between gap-2 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] px-3 py-2 text-[11px] text-[#475569]">
         <span className="inline-flex items-center gap-1.5">
           <Lock className="h-3.5 w-3.5 shrink-0 text-[#16a34a]" />
           <span>
-            Secured by <strong className="text-[#0a1033]">Stripe</strong> ·
+            Secured by <strong className="text-[#15191e]">Stripe</strong> ·
             Card &amp; CVV never stored
           </span>
         </span>
         <button
           type="button"
           onClick={() => setFlipped((f) => !f)}
-          className="inline-flex shrink-0 items-center gap-1 font-medium text-[#2457ff] hover:underline"
+          className="inline-flex shrink-0 items-center gap-1 font-medium text-[#d95d39] hover:underline"
         >
           <RotateCw className="h-3 w-3" />
           Flip

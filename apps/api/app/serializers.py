@@ -125,6 +125,7 @@ def serialize_scan(s: ScanModel) -> dict:
         "completedStages": s.completed_stages_json,
         "progressPct": s.progress_pct,
         "summaryStats": s.summary_stats_json,
+        "aiAudit": (s.summary_stats_json or {}).get("aiAudit"),
         "moduleRuns": s.module_runs_json,
         "riskScore": s.risk_score,
         "riskGrade": s.risk_grade,

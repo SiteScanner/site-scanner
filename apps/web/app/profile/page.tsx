@@ -68,17 +68,17 @@ export default function ProfilePage() {
         {/* Account Details Form */}
         <form
           onSubmit={handleSaveProfile}
-          className="xz-panel divide-y divide-[#f1f5f9]"
+          className="xz-panel divide-y divide-[#f3f3f7]"
         >
           <div className="flex items-center gap-4 px-6 py-5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0a1033] text-sm font-bold text-white">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#15191e] text-sm font-bold text-white">
               {initials}
             </div>
             <div>
-              <div className="text-sm font-semibold text-[#0a1033]">
+              <div className="text-sm font-semibold text-[#15191e]">
                 {fullName || "Security Operator"}
               </div>
-              <div className="text-xs text-[#64748b]">
+              <div className="text-xs text-[#60646c]">
                 {email} · Acme Security
               </div>
             </div>
@@ -138,15 +138,15 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-2.5 pt-2">
-              <div className="text-xs font-semibold text-[#0a1033]">
+              <div className="text-xs font-semibold text-[#15191e]">
                 Email notifications
               </div>
-              <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3">
+              <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] px-4 py-3">
                 <div>
-                  <div className="text-xs font-medium text-[#0a1033]">
+                  <div className="text-xs font-medium text-[#15191e]">
                     Critical &amp; high severity alerts
                   </div>
-                  <div className="text-[11px] text-[#64748b]">
+                  <div className="text-[11px] text-[#60646c]">
                     Immediate notification when a proof-verified critical issue
                     is confirmed.
                   </div>
@@ -155,16 +155,16 @@ export default function ProfilePage() {
                   type="checkbox"
                   checked={notifyCritical}
                   onChange={(e) => setNotifyCritical(e.target.checked)}
-                  className="h-4 w-4 accent-[#2457ff]"
+                  className="h-4 w-4 accent-[#d95d39]"
                 />
               </label>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3">
+              <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] px-4 py-3">
                 <div>
-                  <div className="text-xs font-medium text-[#0a1033]">
+                  <div className="text-xs font-medium text-[#15191e]">
                     Scan completion summary
                   </div>
-                  <div className="text-[11px] text-[#64748b]">
+                  <div className="text-[11px] text-[#60646c]">
                     Send digest with risk grade and shareable report link when a
                     run finishes.
                   </div>
@@ -173,13 +173,13 @@ export default function ProfilePage() {
                   type="checkbox"
                   checked={notifyCompleted}
                   onChange={(e) => setNotifyCompleted(e.target.checked)}
-                  className="h-4 w-4 accent-[#2457ff]"
+                  className="h-4 w-4 accent-[#d95d39]"
                 />
               </label>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 bg-[#f8fafc]/60 px-6 py-3.5">
+          <div className="flex items-center gap-3 bg-[#f9f9fb]/60 px-6 py-3.5">
             <button
               type="submit"
               className="xz-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs"
@@ -199,11 +199,11 @@ export default function ProfilePage() {
         {/* Change Password */}
         <form
           onSubmit={handleUpdatePassword}
-          className="xz-panel divide-y divide-[#f1f5f9]"
+          className="xz-panel divide-y divide-[#f3f3f7]"
         >
           <div className="flex items-center gap-2 px-6 py-4">
-            <Lock className="h-4 w-4 text-[#64748b]" />
-            <h2 className="text-[14px] font-semibold text-[#0a1033]">
+            <Lock className="h-4 w-4 text-[#60646c]" />
+            <h2 className="text-[14px] font-semibold text-[#15191e]">
               Change password
             </h2>
           </div>
@@ -256,7 +256,7 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div className="flex items-center gap-3 bg-[#f8fafc]/60 px-6 py-3.5">
+          <div className="flex items-center gap-3 bg-[#f9f9fb]/60 px-6 py-3.5">
             <button
               type="submit"
               className="xz-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs"

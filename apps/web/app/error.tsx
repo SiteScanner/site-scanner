@@ -12,16 +12,16 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f6f7fb] px-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f9f9fb] px-6 text-center">
       <SentinelBrand />
       <div className="xz-panel mt-8 w-full max-w-md p-8">
         <div className="font-mono text-xs font-semibold uppercase tracking-widest text-[#dc2626]">
           Application Error
         </div>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-[#0a1033]">
+        <h1 className="mt-2 text-xl font-bold tracking-tight text-[#15191e]">
           Something went wrong
         </h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#64748b]">
+        <p className="mt-2 text-xs leading-relaxed text-[#60646c]">
           {error.message || "An unexpected client error occurred while rendering this view."}
         </p>
         <div className="mt-6 flex items-center justify-center gap-2.5">

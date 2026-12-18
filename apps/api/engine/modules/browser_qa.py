@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import asyncio
 import os
+import shutil
 import time
 from urllib.parse import urlparse
 
 from . import ModuleResult, ScanContext
 
 
-SCREENSHOT_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "screenshots"
-)
+API_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+SCREENSHOT_DIR = os.path.join(API_ROOT_DIR, "screenshots")
+ARTIFACTS_DIR = os.path.join(API_ROOT_DIR, "artifacts")
 
 
 def _run_playwright_sync(
@@ -29,24 +31,60 @@ def _run_playwright_sync(
     from playwright.sync_api import sync_playwright
 
     os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+    safe_id = "".join(c for c in scan_id if c.isalnum() or c in ("_", "-"))
+    scan_art_dir = os.path.join(ARTIFACTS_DIR, safe_id)
+    video_tmp_dir = os.path.join(scan_art_dir, "_video_tmp")
+    os.makedirs(video_tmp_dir, exist_ok=True)
+
     console_errors: list[str] = []
     page_errors: list[str] = []
     failed_requests: list[dict] = []
     observed_apis: list[str] = []
+    evidence_gallery: list[dict] = []
     desktop_shot = os.path.join(SCREENSHOT_DIR, f"{scan_id}_desktop.png")
     mobile_shot = os.path.join(SCREENSHOT_DIR, f"{scan_id}_mobile.png")
+    final_video_path = os.path.join(scan_art_dir, "audit-recording.webm")
+    has_video = False
+
+    def _add_evidence(filename: str, label: str, category: str, url: str, viewport: str) -> str:
+        full_path = os.path.join(scan_art_dir, filename)
+        evidence_gallery.append(
+            {
+                "filename": filename,
+                "label": label,
+                "category": category,
+                "url": url,
+                "viewport": viewport,
+                "capturedAt": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        return full_path
 
     def _is_oos(u: str) -> bool:
         low = u.lower()
         return any(p.lower() in low for p in out_of_scope_patterns if p)
 
+    record_video = (profile or "").lower() in ("standard", "deep", "ai_full")
+
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            viewport={"width": 1440, "height": 900},
-            user_agent=user_agent,
-            ignore_https_errors=False,
+        browser = p.chromium.launch(
+            headless=True,
+            args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+            ],
         )
+        context_kwargs: dict = {
+            "viewport": {"width": 1440, "height": 900},
+            "user_agent": user_agent,
+            "ignore_https_errors": False,
+        }
+        if record_video:
+            context_kwargs["record_video_dir"] = video_tmp_dir
+            context_kwargs["record_video_size"] = {"width": 1280, "height": 720}
+        context = browser.new_context(**context_kwargs)
         page = context.new_page()
 
         page.on(
@@ -100,6 +138,35 @@ def _run_playwright_sync(
 
         # Desktop screenshot (1440x900)
         page.screenshot(path=desktop_shot, full_page=False)
+        try:
+            ev_hero = _add_evidence(
+                "01_desktop_hero.png",
+                "Desktop Hero (1440x900)",
+                "desktop",
+                root_url,
+                "1440x900",
+            )
+            shutil.copyfile(desktop_shot, ev_hero)
+        except Exception:
+            pass
+
+        # Full-page evidence capture + smooth scroll for video recording
+        try:
+            ev_full = _add_evidence(
+                "02_desktop_fullpage.png",
+                "Full Page Capture",
+                "full_page",
+                root_url,
+                "1440x900",
+            )
+            page.screenshot(path=ev_full, full_page=True)
+            if record_video:
+                page.evaluate("window.scrollTo({ top: document.body.scrollHeight * 0.45, behavior: 'smooth' })")
+                page.wait_for_timeout(550)
+                page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
+                page.wait_for_timeout(350)
+        except Exception:
+            pass
 
         # Real DOM QA metrics
         dom_audit = page.evaluate(
@@ -138,10 +205,64 @@ def _run_playwright_sync(
             }"""
         )
 
+        # Visual issue highlight proof screenshot if broken images or unlabeled buttons found
+        if dom_audit.get("brokenImgs") or dom_audit.get("unlabeledButtons", 0) > 0:
+            try:
+                page.evaluate(
+                    """() => {
+                        document.querySelectorAll('img').forEach(i => {
+                            if (i.complete && i.naturalWidth === 0 && i.getAttribute('src')) {
+                                i.dataset.ssHighlight = '1';
+                                i.style.outline = '3px dashed #dc2626';
+                                i.style.outlineOffset = '3px';
+                            }
+                        });
+                        document.querySelectorAll('button, [role="button"]').forEach(b => {
+                            const r = b.getBoundingClientRect();
+                            if (r.width > 0 && r.height > 0 && !(b.innerText || '').trim() && !(b.getAttribute('aria-label') || b.getAttribute('title') || '').trim()) {
+                                b.dataset.ssHighlight = '1';
+                                b.style.outline = '3px solid #d95d39';
+                                b.style.outlineOffset = '2px';
+                            }
+                        });
+                    }"""
+                )
+                page.wait_for_timeout(250)
+                ev_issue = _add_evidence(
+                    "03_issue_highlights.png",
+                    "DOM & Accessibility Issues Highlighted",
+                    "issue_proof",
+                    root_url,
+                    "1440x900",
+                )
+                page.screenshot(path=ev_issue, full_page=False)
+                page.evaluate(
+                    """() => {
+                        document.querySelectorAll('[data-ss-highlight="1"]').forEach(el => {
+                            el.style.outline = '';
+                            el.style.outlineOffset = '';
+                            delete el.dataset.ssHighlight;
+                        });
+                    }"""
+                )
+            except Exception:
+                pass
+
         # Mobile viewport (390x844) + screenshot
         page.set_viewport_size({"width": 390, "height": 844})
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(450)
         page.screenshot(path=mobile_shot, full_page=False)
+        try:
+            ev_mob = _add_evidence(
+                "04_mobile_viewport.png",
+                "Mobile Responsive Check (390x844)",
+                "mobile",
+                root_url,
+                "390x844",
+            )
+            shutil.copyfile(mobile_shot, ev_mob)
+        except Exception:
+            pass
         mobile_audit = page.evaluate(
             """() => ({
                 mobileOverflow: document.documentElement.scrollWidth > window.innerWidth + 4,
@@ -150,23 +271,48 @@ def _run_playwright_sync(
             })"""
         )
 
-        # Multi-page Playwright check on up to 2 internal routes (deep profile)
+        # Multi-page Playwright check on up to 3 internal routes (deep & ai_full profiles)
         inner_pages_checked = 0
-        if profile == "deep":
+        if (profile or "").lower() in ("deep", "ai_full"):
             page.set_viewport_size({"width": 1440, "height": 900})
-            for inner_url in internal_links[:3]:
-                if inner_pages_checked >= 2:
+            for inner_url in internal_links[:5]:
+                if inner_pages_checked >= 3:
                     break
                 if inner_url.rstrip("/") == root_url.rstrip("/") or _is_oos(inner_url):
                     continue
                 try:
                     page.goto(inner_url, wait_until="domcontentloaded", timeout=15000)
-                    page.wait_for_timeout(300)
+                    page.wait_for_timeout(450)
                     inner_pages_checked += 1
+                    path_label = urlparse(inner_url).path or "/"
+                    ev_route = _add_evidence(
+                        f"0{4 + inner_pages_checked}_route_{inner_pages_checked}.png",
+                        f"Internal Route: {path_label[:40]}",
+                        "route",
+                        inner_url,
+                        "1440x900",
+                    )
+                    page.screenshot(path=ev_route, full_page=False)
                 except Exception:
                     continue
 
+        raw_video_path = None
+        try:
+            if record_video and page.video:
+                raw_video_path = page.video.path()
+        except Exception:
+            raw_video_path = None
+
+        context.close()
         browser.close()
+
+        if raw_video_path and os.path.isfile(raw_video_path):
+            try:
+                shutil.move(raw_video_path, final_video_path)
+                has_video = True
+            except Exception:
+                has_video = False
+        shutil.rmtree(video_tmp_dir, ignore_errors=True)
 
     return {
         "load_ms": load_ms,
@@ -179,6 +325,8 @@ def _run_playwright_sync(
         "desktop_shot": desktop_shot,
         "mobile_shot": mobile_shot,
         "inner_pages_checked": inner_pages_checked,
+        "evidence_gallery": evidence_gallery,
+        "has_video": has_video,
     }
 
 
@@ -231,6 +379,11 @@ async def run_browser_qa(ctx: ScanContext) -> ModuleResult:
         dom_audit = res["dom_audit"]
         mobile_audit = res["mobile_audit"]
         desktop_shot = res["desktop_shot"]
+        mobile_shot = res["mobile_shot"]
+        ctx.evidence_gallery = res.get("evidence_gallery") or []
+        ctx.video_recorded = bool(res.get("has_video"))
+        ctx.desktop_screenshot_path = desktop_shot if os.path.isfile(desktop_shot) else None
+        ctx.mobile_screenshot_path = mobile_shot if os.path.isfile(mobile_shot) else None
 
         for api_u in observed_apis:
             if api_u not in ctx.api_endpoints:

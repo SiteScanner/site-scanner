@@ -29,13 +29,13 @@ const SEVERITY_MAP: Record<
     label: "Medium",
   },
   low: {
-    cls: "bg-[#eef2ff] text-[#2457ff] border-[#c7d4ff]",
-    dot: "bg-[#3b6bff]",
+    cls: "bg-[#fcf4f1] text-[#d95d39] border-[#ecc5b8]",
+    dot: "bg-[#e27252]",
     label: "Low",
   },
   info: {
-    cls: "bg-[#f8fafc] text-[#475569] border-[#e2e8f0]",
-    dot: "bg-[#64748b]",
+    cls: "bg-[#f9f9fb] text-[#475569] border-[#e4e6ec]",
+    dot: "bg-[#60646c]",
     label: "Info",
   },
 };
@@ -81,7 +81,7 @@ export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
 
 const GRADE_STYLES: Record<RiskGrade, string> = {
   A: "border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]",
-  B: "border-[#c7d4ff] bg-[#eef2ff] text-[#2457ff]",
+  B: "border-[#ecc5b8] bg-[#fcf4f1] text-[#d95d39]",
   C: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
   D: "border-[#fed7aa] bg-[#fff7ed] text-[#c2410c]",
   F: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
@@ -98,7 +98,7 @@ export function RiskGradeBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center justify-center rounded-lg border border-[#e2e8f0] bg-[#f8fafc] font-mono font-semibold text-[#64748b]",
+          "inline-flex items-center justify-center rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] font-mono font-semibold text-[#60646c]",
           size === "lg" ? "h-11 w-11 text-lg" : "h-7 w-7 text-xs"
         )}
       >
@@ -126,12 +126,12 @@ export function ScanStatusBadge({ status }: { status: ScanStatus }) {
   > = {
     queued: {
       label: "Queued",
-      cls: "border-[#e2e8f0] bg-[#f8fafc] text-[#475569]",
+      cls: "border-[#e4e6ec] bg-[#f9f9fb] text-[#475569]",
       icon: <Clock className="h-3 w-3" />,
     },
     running: {
       label: "Running",
-      cls: "border-[#c7d4ff] bg-[#eef2ff] text-[#2457ff]",
+      cls: "border-[#ecc5b8] bg-[#fcf4f1] text-[#d95d39]",
       icon: <Loader2 className="h-3 w-3 animate-spin" />,
     },
     completed: {
@@ -146,7 +146,7 @@ export function ScanStatusBadge({ status }: { status: ScanStatus }) {
     },
     cancelled: {
       label: "Canceled",
-      cls: "border-[#e2e8f0] bg-[#f8fafc] text-[#64748b]",
+      cls: "border-[#e4e6ec] bg-[#f9f9fb] text-[#60646c]",
     },
   };
   const item = map[status];
@@ -165,13 +165,21 @@ export function ScanStatusBadge({ status }: { status: ScanStatus }) {
 
 export function ProfileBadge({ profile }: { profile: ScanProfile }) {
   const label =
-    profile === "deep"
-      ? "Deep scan"
-      : profile === "standard"
-        ? "Standard"
-        : "Safe recon";
+    profile === "ai_full"
+      ? "Full AI Audit"
+      : profile === "deep"
+        ? "Deep scan"
+        : profile === "standard"
+          ? "Standard"
+          : "Safe recon";
   return (
-    <span className="inline-flex items-center rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-medium leading-4 text-[#334155]">
+    <span
+      className={
+        profile === "ai_full"
+          ? "inline-flex items-center rounded-md border border-[#f2d6cc] bg-[#fcf4f1] px-2 py-0.5 text-[11px] font-semibold leading-4 text-[#d95d39]"
+          : "inline-flex items-center rounded-md border border-[#e4e6ec] bg-[#f9f9fb] px-2 py-0.5 text-[11px] font-medium leading-4 text-[#334155]"
+      }
+    >
       {label}
     </span>
   );
@@ -181,7 +189,7 @@ export function FindingStatusBadge({ status }: { status: FindingStatus }) {
   const map: Record<FindingStatus, { label: string; cls: string; dot: string }> = {
     open: {
       label: "Open",
-      cls: "border-[#e2e8f0] bg-white text-[#0a1033]",
+      cls: "border-[#e4e6ec] bg-white text-[#15191e]",
       dot: "bg-[#dc2626]",
     },
     in_progress: {
@@ -196,13 +204,13 @@ export function FindingStatusBadge({ status }: { status: FindingStatus }) {
     },
     accepted_risk: {
       label: "Accepted",
-      cls: "border-[#e2e8f0] bg-[#f8fafc] text-[#475569]",
-      dot: "bg-[#64748b]",
+      cls: "border-[#e4e6ec] bg-[#f9f9fb] text-[#475569]",
+      dot: "bg-[#60646c]",
     },
     false_positive: {
       label: "Dismissed",
-      cls: "border-[#e2e8f0] bg-[#f8fafc] text-[#64748b]",
-      dot: "bg-[#94a3b8]",
+      cls: "border-[#e4e6ec] bg-[#f9f9fb] text-[#60646c]",
+      dot: "bg-[#8b8d98]",
     },
   };
   const item = map[status];

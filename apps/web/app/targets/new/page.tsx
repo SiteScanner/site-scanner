@@ -122,13 +122,13 @@ export default function NewTargetPage() {
       <div className="mx-auto max-w-2xl pt-4 sm:pt-10">
         {step === 1 && (
           <div className="text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2457ff] text-white shadow-[0_12px_28px_-10px_rgba(36,87,255,0.8)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d95d39] text-white shadow-[0_12px_28px_-10px_rgba(21,25,30,0.8)]">
               <Globe className="h-7 w-7" />
             </span>
-            <h2 className="mt-6 text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-[#0a1033] sm:text-[36px]">
+            <h2 className="mt-6 text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-[#15191e] sm:text-[36px]">
               Which website should we scan?
             </h2>
-            <p className="mt-2 text-[15.5px] text-[#545f75]">
+            <p className="mt-2 text-[15.5px] text-[#60646c]">
               Paste the address of a site you own.
             </p>
 
@@ -136,9 +136,9 @@ export default function NewTargetPage() {
               <label htmlFor="target-url" className="sr-only">
                 Website address
               </label>
-              <div className="flex flex-col gap-3 rounded-[22px] bg-white p-2.5 shadow-[0_20px_50px_-24px_rgba(10,16,51,0.35)] ring-1 ring-black/5 transition focus-within:ring-2 focus-within:ring-[#2457ff] sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-3 rounded-[22px] bg-white p-2.5 shadow-[0_20px_50px_-24px_rgba(21,25,30,0.35)] ring-1 ring-black/5 transition focus-within:ring-2 focus-within:ring-[#d95d39] sm:flex-row sm:items-center">
                 <div className="relative flex-1">
-                  <Globe className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8792a5]" />
+                  <Globe className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#8b8d98]" />
                   <input
                     id="target-url"
                     type="text"
@@ -149,7 +149,7 @@ export default function NewTargetPage() {
                     placeholder="example.com"
                     value={rootUrl}
                     onChange={(e) => setRootUrl(e.target.value)}
-                    className="h-14 w-full rounded-2xl bg-transparent pl-12 pr-4 text-[17px] font-medium text-[#0a1033] outline-none placeholder:text-[#a3acbd] focus-visible:shadow-none"
+                    className="h-14 w-full rounded-2xl bg-transparent pl-12 pr-4 text-[17px] font-medium text-[#15191e] outline-none placeholder:text-[#a3acbd] focus-visible:shadow-none"
                   />
                 </div>
                 <button
@@ -175,7 +175,7 @@ export default function NewTargetPage() {
               </div>
             )}
 
-            <p className="mt-5 text-[13px] text-[#8792a5]">
+            <p className="mt-5 text-[13px] text-[#8b8d98]">
               You will confirm you own this domain before any active test runs.
             </p>
           </div>
@@ -188,10 +188,10 @@ export default function NewTargetPage() {
                 <Check className="h-4 w-4" strokeWidth={3} />
                 <span className="max-w-[280px] truncate font-mono">{createdTarget.rootUrl}</span>
               </span>
-              <h2 className="mt-5 text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-[#0a1033] sm:text-[36px]">
+              <h2 className="mt-5 text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-[#15191e] sm:text-[36px]">
                 How deep should we go?
               </h2>
-              <p className="mt-2 text-[15.5px] text-[#545f75]">
+              <p className="mt-2 text-[15.5px] text-[#60646c]">
                 {createdTarget.isVerified
                   ? "Not sure? Keep the recommended full scan."
                   : "Start with a quick check. Verify you own the domain to unlock deeper scans."}
@@ -215,20 +215,20 @@ export default function NewTargetPage() {
                     className={cn(
                       "flex w-full items-center gap-4 rounded-2xl border-2 bg-white p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60",
                       selected
-                        ? "border-[#2457ff] shadow-[0_12px_28px_-16px_rgba(36,87,255,0.8)]"
+                        ? "border-[#d95d39] shadow-[0_12px_28px_-16px_rgba(21,25,30,0.8)]"
                         : "border-transparent ring-1 ring-black/5 hover:ring-black/10"
                     )}
                   >
                     <span
                       className={cn(
                         "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
-                        selected ? "bg-[#2457ff] text-white" : "bg-[#f1f3f7] text-[#545f75]"
+                        selected ? "bg-[#d95d39] text-white" : "bg-[#f1f3f7] text-[#60646c]"
                       )}
                     >
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2 text-[15.5px] font-bold text-[#0a1033]">
+                      <span className="flex items-center gap-2 text-[15.5px] font-bold text-[#15191e]">
                         {p.title}
                         {locked ? (
                           <span className="rounded-full bg-[#fff4e5] px-2 py-0.5 text-[11px] font-bold text-[#b54708]">
@@ -236,23 +236,23 @@ export default function NewTargetPage() {
                           </span>
                         ) : (
                           p.recommended && (
-                            <span className="rounded-full bg-[#eef2ff] px-2 py-0.5 text-[11px] font-bold text-[#2457ff]">
+                            <span className="rounded-full bg-[#fcf4f1] px-2 py-0.5 text-[11px] font-bold text-[#d95d39]">
                               Recommended
                             </span>
                           )
                         )}
                       </span>
-                      <span className="mt-0.5 block text-[13.5px] text-[#545f75]">{p.desc}</span>
+                      <span className="mt-0.5 block text-[13.5px] text-[#60646c]">{p.desc}</span>
                     </span>
-                    <span className="shrink-0 text-[13px] font-semibold text-[#8792a5]">{p.meta}</span>
+                    <span className="shrink-0 text-[13px] font-semibold text-[#8b8d98]">{p.meta}</span>
                   </button>
                 );
               })}
             </div>
 
             {!createdTarget.isVerified && (
-              <p className="mt-4 text-center text-[13.5px] text-[#545f75]">
-                <Link href="/targets" className="font-semibold text-[#2457ff] hover:underline">
+              <p className="mt-4 text-center text-[13.5px] text-[#60646c]">
+                <Link href="/targets" className="font-semibold text-[#d95d39] hover:underline">
                   Verify ownership
                 </Link>{" "}
                 on the Targets page to unlock the full and standard scans.
@@ -269,7 +269,7 @@ export default function NewTargetPage() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#545f75] hover:text-[#0a1033]"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#60646c] hover:text-[#15191e]"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back

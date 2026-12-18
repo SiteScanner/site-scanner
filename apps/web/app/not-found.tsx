@@ -4,16 +4,16 @@ import { SentinelBrand } from "@/components/layout/app-shell";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f6f7fb] px-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f9f9fb] px-6 text-center">
       <SentinelBrand />
       <div className="xz-panel mt-8 w-full max-w-md p-8">
-        <div className="font-mono text-xs font-semibold uppercase tracking-widest text-[#2457ff]">
+        <div className="font-mono text-xs font-semibold uppercase tracking-widest text-[#d95d39]">
           404 · Not Found
         </div>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-[#0a1033]">
+        <h1 className="mt-2 text-xl font-bold tracking-tight text-[#15191e]">
           This route does not exist
         </h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#64748b]">
+        <p className="mt-2 text-xs leading-relaxed text-[#60646c]">
           The page, scan report, or shared link you requested could not be
           located in this workspace.
         </p>

@@ -101,7 +101,7 @@ function ScanReportContent() {
   if (scan === undefined) {
     return (
       <AppShell title="Security report" breadcrumb="Reports">
-        <div className="xz-panel p-8 text-xs text-[#64748b]">
+        <div className="xz-panel p-8 text-xs text-[#60646c]">
           Loading security report...
         </div>
       </AppShell>
@@ -153,14 +153,14 @@ function ScanReportContent() {
             href={`/scans/${scan.id}`}
             className="xz-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           >
-            <Activity className="h-3.5 w-3.5 text-[#64748b]" />
+            <Activity className="h-3.5 w-3.5 text-[#60646c]" />
             Logs
           </Link>
           <Link
             href="/scans"
             className="xz-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#64748b]" />
+            <ArrowLeft className="h-3.5 w-3.5 text-[#60646c]" />
             All scans
           </Link>
         </div>
@@ -187,7 +187,7 @@ export default function ScanReportPage() {
     <Suspense
       fallback={
         <AppShell title="Security report" breadcrumb="Reports">
-          <div className="xz-panel p-8 text-xs text-[#64748b]">
+          <div className="xz-panel p-8 text-xs text-[#60646c]">
             Loading report...
           </div>
         </AppShell>

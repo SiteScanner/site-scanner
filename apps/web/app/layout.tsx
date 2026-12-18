@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Inter } from "next/font/google";
+import { JetBrains_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { APP_CONFIG } from "@/lib/config";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-display",
+});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,12 +35,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen antialiased selection:bg-[#c7d7fe]/70 selection:text-[#0a1033]"
+        className="min-h-screen antialiased selection:bg-[#f2d6cc]/75 selection:text-[#15191e]"
       >
         {children}
       </body>

@@ -124,21 +124,21 @@ export default function TargetsPage() {
       }
     >
       {/* Compact 3-Metric Strip */}
-      <section className="mb-5 grid grid-cols-1 divide-y divide-[#e2e8f0] overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <section className="mb-5 grid grid-cols-1 divide-y divide-[#e4e6ec] overflow-hidden rounded-xl border border-[#e4e6ec] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-3.5">
-          <div className="text-xs font-medium text-[#64748b]">Total targets</div>
+          <div className="text-xs font-medium text-[#60646c]">Total targets</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
             {targets.length}
           </div>
         </div>
         <div className="px-5 py-3.5">
-          <div className="text-xs font-medium text-[#64748b]">Ready to scan</div>
+          <div className="text-xs font-medium text-[#60646c]">Ready to scan</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
             {activeCount}
           </div>
         </div>
         <div className="px-5 py-3.5">
-          <div className="text-xs font-medium text-[#64748b]">With recent scans</div>
+          <div className="text-xs font-medium text-[#60646c]">With recent scans</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
             {scannedCount}
           </div>
@@ -152,7 +152,7 @@ export default function TargetsPage() {
       {/* Search & Status Toolbar */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b8d98]" />
           <input
             type="text"
             placeholder="Search targets..."
@@ -163,7 +163,7 @@ export default function TargetsPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-0.5 text-xs font-medium">
+          <div className="inline-flex rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] p-0.5 text-xs font-medium">
             {(
               [
                 { id: "all", label: "All" },
@@ -178,34 +178,34 @@ export default function TargetsPage() {
                 className={cn(
                   "rounded-md px-3 py-1 transition-colors",
                   filterStatus === tab.id
-                    ? "bg-white font-semibold text-[#0a1033] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
-                    : "text-[#64748b] hover:text-[#0a1033]"
+                    ? "bg-white font-semibold text-[#15191e] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+                    : "text-[#60646c] hover:text-[#15191e]"
                 )}
               >
                 {tab.label}
               </button>
             ))}
           </div>
-          <span className="font-mono text-xs text-[#64748b]">
+          <span className="font-mono text-xs text-[#60646c]">
             {filtered.length} target{filtered.length === 1 ? "" : "s"}
           </span>
         </div>
       </div>
 
       {/* Targets table */}
-      <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-14 text-xs text-[#64748b]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#2457ff]" />
+          <div className="flex items-center justify-center gap-2 px-6 py-14 text-xs text-[#60646c]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#d95d39]" />
             Loading targets...
           </div>
         ) : targets.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <Globe className="mx-auto h-7 w-7 text-[#94a3b8]" />
-            <h3 className="mt-3 text-sm font-semibold text-[#0a1033]">
+            <Globe className="mx-auto h-7 w-7 text-[#8b8d98]" />
+            <h3 className="mt-3 text-sm font-semibold text-[#15191e]">
               No targets yet
             </h3>
-            <p className="mt-1 text-xs text-[#64748b]">
+            <p className="mt-1 text-xs text-[#60646c]">
               Add a domain and verify you own it. Then you can run your first scan.
             </p>
             <Link
@@ -217,7 +217,7 @@ export default function TargetsPage() {
             </Link>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="px-6 py-12 text-center text-xs text-[#64748b]">
+          <div className="px-6 py-12 text-center text-xs text-[#60646c]">
             No targets match your search or filter.
             <button
               type="button"
@@ -225,7 +225,7 @@ export default function TargetsPage() {
                 setSearch("");
                 setFilterStatus("all");
               }}
-              className="ml-2 font-semibold text-[#2457ff] hover:underline"
+              className="ml-2 font-semibold text-[#d95d39] hover:underline"
             >
               Clear filters
             </button>
@@ -234,7 +234,7 @@ export default function TargetsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+                <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                   <th className="px-5 py-3">Target</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Latest Score</th>
@@ -242,7 +242,7 @@ export default function TargetsPage() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f5f9] text-[13px]">
+              <tbody className="divide-y divide-[#f3f3f7] text-[13px]">
                 {filtered.map((t) => {
                   const isLaunching = launchingId === t.id;
                   const isConfirming = confirmDeleteId === t.id;
@@ -259,18 +259,18 @@ export default function TargetsPage() {
                   return (
                     <tr
                       key={t.id}
-                      className="transition-colors hover:bg-[#f8fafc]"
+                      className="transition-colors hover:bg-[#f9f9fb]"
                     >
                       <td className="px-5 py-3.5">
-                        <div className="font-semibold text-[#0a1033]">
+                        <div className="font-semibold text-[#15191e]">
                           {t.label && t.label !== t.domain ? t.label : t.domain}
                         </div>
-                        <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-[#64748b]">
+                        <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-[#60646c]">
                           <a
                             href={t.rootUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-[#2457ff] hover:underline"
+                            className="inline-flex items-center gap-1 font-mono text-[#d95d39] hover:underline"
                           >
                             {t.rootUrl}
                             <ExternalLink className="h-2.5 w-2.5" />
@@ -303,20 +303,20 @@ export default function TargetsPage() {
                             {t.lastRiskScore}/100 ({t.lastRiskGrade})
                           </span>
                         ) : (
-                          <span className="text-xs text-[#94a3b8]">
+                          <span className="text-xs text-[#8b8d98]">
                             Not scanned yet
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3.5 text-xs">
                         {!t.lastScanId ? (
-                          <span className="text-[#94a3b8]">—</span>
+                          <span className="text-[#8b8d98]">—</span>
                         ) : t.openFindingsCount === 0 ? (
                           <span className="font-medium text-[#15803d]">
                             0 issues
                           </span>
                         ) : (
-                          <span className="font-semibold text-[#0a1033]">
+                          <span className="font-semibold text-[#15191e]">
                             {t.openFindingsCount} issue
                             {t.openFindingsCount === 1 ? "" : "s"}
                           </span>
@@ -339,7 +339,7 @@ export default function TargetsPage() {
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="text-[#64748b] hover:text-[#0a1033]"
+                              className="text-[#60646c] hover:text-[#15191e]"
                             >
                               Cancel
                             </button>
@@ -376,7 +376,7 @@ export default function TargetsPage() {
                                 href={`/scans/${t.lastScanId}/report`}
                                 className="xz-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs"
                               >
-                                <FileBarChart2 className="h-3.5 w-3.5 text-[#64748b]" />
+                                <FileBarChart2 className="h-3.5 w-3.5 text-[#60646c]" />
                                 Report
                               </Link>
                             )}
@@ -384,7 +384,7 @@ export default function TargetsPage() {
                             <Link
                               href={`/scans?q=${encodeURIComponent(t.domain)}`}
                               title="View scan history"
-                              className="rounded-md p-1.5 text-[#64748b] transition hover:bg-[#f1f5f9] hover:text-[#0a1033]"
+                              className="rounded-md p-1.5 text-[#60646c] transition hover:bg-[#f3f3f7] hover:text-[#15191e]"
                             >
                               <History className="h-3.5 w-3.5" />
                             </Link>
@@ -393,7 +393,7 @@ export default function TargetsPage() {
                               type="button"
                               onClick={() => setConfirmDeleteId(t.id)}
                               title="Remove target"
-                              className="rounded-md p-1.5 text-[#94a3b8] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                              className="rounded-md p-1.5 text-[#8b8d98] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

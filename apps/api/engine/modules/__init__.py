@@ -81,6 +81,10 @@ class ScanContext:
     test_cases: list[TestCaseResultModel] = field(default_factory=list)
     performance_metrics: list[PerformanceMetricModel] = field(default_factory=list)
     module_runs: list[dict[str, Any]] = field(default_factory=list)
+    evidence_gallery: list[dict[str, Any]] = field(default_factory=list)
+    video_recorded: bool = False
+    desktop_screenshot_path: str | None = None
+    mobile_screenshot_path: str | None = None
     secrets_found: int = 0
     _seen_finding_keys: set[tuple[str, str, str]] = field(default_factory=set)
     _seen_asset_urls: set[str] = field(default_factory=set)

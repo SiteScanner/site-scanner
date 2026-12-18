@@ -56,7 +56,7 @@ export default function AdminOrganizationsPage() {
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b8d98]" />
           <input
             type="text"
             placeholder="Search company name or slug..."
@@ -82,7 +82,7 @@ export default function AdminOrganizationsPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+              <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                 <th className="px-5 py-3">Organization</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Plan override</th>
@@ -91,7 +91,7 @@ export default function AdminOrganizationsPage() {
                 <th className="px-5 py-3 text-right">Admin actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f5f9]">
+            <tbody className="divide-y divide-[#f3f3f7]">
               {filtered.map((org) => {
                 const isSuspended = org.status === "suspended";
                 const orgSeats = members.filter(
@@ -100,13 +100,13 @@ export default function AdminOrganizationsPage() {
                 return (
                   <tr
                     key={org.id}
-                    className="transition-colors hover:bg-[#f8fafc]"
+                    className="transition-colors hover:bg-[#f9f9fb]"
                   >
                     <td className="px-5 py-3.5">
-                      <div className="font-semibold text-[#0a1033]">
+                      <div className="font-semibold text-[#15191e]">
                         {org.name}
                       </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-[#64748b]">
+                      <div className="mt-0.5 font-mono text-[11px] text-[#60646c]">
                         {org.id} · /{org.slug}
                       </div>
                     </td>
@@ -145,10 +145,10 @@ export default function AdminOrganizationsPage() {
                         <option value="Enterprise">Enterprise ($299/mo)</option>
                       </select>
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#0a1033]">
+                    <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#15191e]">
                       {orgSeats}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-[11px] text-[#64748b]">
+                    <td className="px-4 py-3.5 font-mono text-[11px] text-[#60646c]">
                       {formatRelativeTime(org.createdAt)}
                     </td>
                     <td className="px-5 py-3.5 text-right">

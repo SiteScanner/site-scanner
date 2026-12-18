@@ -36,8 +36,8 @@ export default function AdminGlobalScansPage() {
       subtitle="Monitor active and completed deterministic scans across all organizations with emergency kill switch."
       breadcrumb="Global Scans"
       actions={
-        <span className="rounded-md border border-[#e2e8f0] bg-white px-3 py-1.5 font-mono text-xs text-[#475569]">
-          Running now: <strong className="text-[#2457ff]">{runningCount}</strong>
+        <span className="rounded-md border border-[#e4e6ec] bg-white px-3 py-1.5 font-mono text-xs text-[#475569]">
+          Running now: <strong className="text-[#d95d39]">{runningCount}</strong>
         </span>
       }
     >
@@ -45,7 +45,7 @@ export default function AdminGlobalScansPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+              <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                 <th className="px-5 py-3">Target &amp; Scan ID</th>
                 <th className="px-4 py-3">Profile</th>
                 <th className="px-4 py-3">Status</th>
@@ -55,14 +55,14 @@ export default function AdminGlobalScansPage() {
                 <th className="px-5 py-3 text-right">Controls</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f5f9]">
+            <tbody className="divide-y divide-[#f3f3f7]">
               {scans.map((sc) => (
-                <tr key={sc.id} className="hover:bg-[#f8fafc]">
+                <tr key={sc.id} className="hover:bg-[#f9f9fb]">
                   <td className="px-5 py-3.5">
-                    <div className="font-semibold text-[#0a1033]">
+                    <div className="font-semibold text-[#15191e]">
                       {sc.targetDomain}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-[#64748b]">
+                    <div className="mt-0.5 font-mono text-[11px] text-[#60646c]">
                       {sc.id} · {formatRelativeTime(sc.startedAt)}
                     </div>
                   </td>
@@ -80,7 +80,7 @@ export default function AdminGlobalScansPage() {
                       grade={sc.status === "completed" ? sc.riskGrade : null}
                     />
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-[#64748b]">
+                  <td className="px-4 py-3.5 font-mono text-[#60646c]">
                     {formatDuration(sc.durationSec)}
                   </td>
                   <td className="px-5 py-3.5 text-right">

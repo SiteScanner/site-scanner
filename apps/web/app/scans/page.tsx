@@ -39,7 +39,7 @@ function StatusPill({ status }: { status: ScanStatus }) {
   }
   if (status === "running" || status === "queued") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c7d4ff] bg-[#eef2ff] px-2.5 py-0.5 text-[11px] font-semibold text-[#2457ff]">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ecc5b8] bg-[#fcf4f1] px-2.5 py-0.5 text-[11px] font-semibold text-[#d95d39]">
         <Loader2 className="h-3 w-3 animate-spin" />
         {status === "queued" ? "Queued" : "Running"}
       </span>
@@ -54,7 +54,7 @@ function StatusPill({ status }: { status: ScanStatus }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-0.5 text-[11px] font-semibold text-[#64748b]">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e6ec] bg-[#f9f9fb] px-2.5 py-0.5 text-[11px] font-semibold text-[#60646c]">
       Cancelled
     </span>
   );
@@ -62,7 +62,7 @@ function StatusPill({ status }: { status: ScanStatus }) {
 
 function ScoreBadge({ scan }: { scan: Scan }) {
   if (scan.status !== "completed") {
-    return <span className="text-xs text-[#94a3b8]">—</span>;
+    return <span className="text-xs text-[#8b8d98]">—</span>;
   }
   const color =
     scan.riskScore >= 80
@@ -201,27 +201,27 @@ function ScansContent() {
       }
     >
       {/* Compact 4-Metric Bar */}
-      <section className="mb-5 grid grid-cols-2 divide-y divide-[#e2e8f0] overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <section className="mb-5 grid grid-cols-2 divide-y divide-[#e4e6ec] overflow-hidden rounded-xl border border-[#e4e6ec] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-3.5">
-          <div className="text-xs font-medium text-[#64748b]">Total scans</div>
+          <div className="text-xs font-medium text-[#60646c]">Total scans</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
             {scans.length}
           </div>
         </div>
         <div className="px-5 py-3.5">
-          <div className="text-xs font-medium text-[#64748b]">Completed</div>
+          <div className="text-xs font-medium text-[#60646c]">Completed</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
             {completedCount}
           </div>
         </div>
         <div className="px-5 py-3.5">
-          <div className="text-xs font-medium text-[#64748b]">Running now</div>
+          <div className="text-xs font-medium text-[#60646c]">Running now</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
             {runningCount}
           </div>
         </div>
         <div className="px-5 py-3.5">
-          <div className="text-xs font-medium text-[#64748b]">Failed</div>
+          <div className="text-xs font-medium text-[#60646c]">Failed</div>
           <div
             className={`mt-1 text-2xl font-semibold tracking-tight tabular-nums ${
               failedCount > 0 ? "text-[#b42318]" : "text-[var(--text-strong)]"
@@ -240,7 +240,7 @@ function ScansContent() {
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b8d98]" />
             <input
               type="text"
               value={search}
@@ -250,7 +250,7 @@ function ScansContent() {
             />
           </div>
 
-          <div className="inline-flex rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-0.5 text-xs font-medium">
+          <div className="inline-flex rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] p-0.5 text-xs font-medium">
             {(
               [
                 { id: "all", label: "All" },
@@ -267,8 +267,8 @@ function ScansContent() {
                 className={cn(
                   "rounded-md px-2.5 py-1 transition-colors",
                   statusFilter === tab.id
-                    ? "bg-white font-semibold text-[#0a1033] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
-                    : "text-[#64748b] hover:text-[#0a1033]"
+                    ? "bg-white font-semibold text-[#15191e] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+                    : "text-[#60646c] hover:text-[#15191e]"
                 )}
               >
                 {tab.label}
@@ -289,26 +289,26 @@ function ScansContent() {
             <option value="score_asc">Lowest score first</option>
             <option value="issues_desc">Most issues first</option>
           </select>
-          <span className="font-mono text-xs text-[#64748b]">
+          <span className="font-mono text-xs text-[#60646c]">
             {filtered.length} of {scans.length}
           </span>
         </div>
       </div>
 
       {/* Scan History Table */}
-      <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-14 text-xs text-[#64748b]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#2457ff]" />
+          <div className="flex items-center justify-center gap-2 px-6 py-14 text-xs text-[#60646c]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#d95d39]" />
             Loading scan history...
           </div>
         ) : scans.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <Activity className="mx-auto h-7 w-7 text-[#94a3b8]" />
-            <h3 className="mt-3 text-sm font-semibold text-[#0a1033]">
+            <Activity className="mx-auto h-7 w-7 text-[#8b8d98]" />
+            <h3 className="mt-3 text-sm font-semibold text-[#15191e]">
               No scans yet
             </h3>
-            <p className="mt-1 text-xs text-[#64748b]">
+            <p className="mt-1 text-xs text-[#60646c]">
               Add and verify a target, then run your first scan.
             </p>
             <Link
@@ -320,7 +320,7 @@ function ScansContent() {
             </Link>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="px-6 py-12 text-center text-xs text-[#64748b]">
+          <div className="px-6 py-12 text-center text-xs text-[#60646c]">
             No scans match your current search or filter.
             <button
               type="button"
@@ -328,7 +328,7 @@ function ScansContent() {
                 setSearch("");
                 setStatusFilter("all");
               }}
-              className="ml-2 font-semibold text-[#2457ff] hover:underline"
+              className="ml-2 font-semibold text-[#d95d39] hover:underline"
             >
               Reset filters
             </button>
@@ -337,7 +337,7 @@ function ScansContent() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[740px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+                <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                   <th className="px-5 py-3">Target</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Health Score</th>
@@ -346,7 +346,7 @@ function ScansContent() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f5f9] text-[13px]">
+              <tbody className="divide-y divide-[#f3f3f7] text-[13px]">
                 {filtered.map((sc) => {
                   const totalIssues = totalIssuesForScan(sc);
                   const urgent =
@@ -359,13 +359,13 @@ function ScansContent() {
                   return (
                     <tr
                       key={sc.id}
-                      className="transition-colors hover:bg-[#f8fafc]"
+                      className="transition-colors hover:bg-[#f9f9fb]"
                     >
                       <td className="px-5 py-3.5">
-                        <div className="font-semibold text-[#0a1033]">
+                        <div className="font-semibold text-[#15191e]">
                           {sc.targetDomain}
                         </div>
-                        <div className="mt-0.5 text-[11.5px] text-[#64748b]">
+                        <div className="mt-0.5 text-[11.5px] text-[#60646c]">
                           {new Date(sc.startedAt).toLocaleDateString()} ·{" "}
                           {formatRelativeTime(sc.startedAt)}
                         </div>
@@ -378,14 +378,14 @@ function ScansContent() {
                       </td>
                       <td className="px-4 py-3.5 text-xs">
                         {sc.status !== "completed" ? (
-                          <span className="text-[#94a3b8]">—</span>
+                          <span className="text-[#8b8d98]">—</span>
                         ) : totalIssues === 0 ? (
                           <span className="font-medium text-[#15803d]">
                             0 issues
                           </span>
                         ) : (
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-[#0a1033]">
+                            <span className="font-semibold text-[#15191e]">
                               {totalIssues} issue{totalIssues === 1 ? "" : "s"}
                             </span>
                             {urgent > 0 && (
@@ -396,7 +396,7 @@ function ScansContent() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-[#64748b]">
+                      <td className="px-4 py-3.5 font-mono text-xs text-[#60646c]">
                         {formatDuration(sc.durationSec)}
                       </td>
                       <td className="px-5 py-3.5 text-right">
@@ -438,12 +438,12 @@ function ScansContent() {
                                 title="Run this scan again"
                                 className="xz-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs disabled:opacity-50"
                               >
-                                <RotateCw className={cn("h-3.5 w-3.5 text-[#64748b]", isBusy && "animate-spin")} />
+                                <RotateCw className={cn("h-3.5 w-3.5 text-[#60646c]", isBusy && "animate-spin")} />
                                 Run again
                               </button>
                               <Link
                                 href={`/scans/${sc.id}`}
-                                className="text-xs font-medium text-[#64748b] hover:text-[#0a1033]"
+                                className="text-xs font-medium text-[#60646c] hover:text-[#15191e]"
                               >
                                 Details
                               </Link>
@@ -468,7 +468,7 @@ export default function ScansPage() {
     <Suspense
       fallback={
         <AppShell title="Scans" breadcrumb="Scans">
-          <div className="xz-panel p-8 text-xs text-[#64748b]">
+          <div className="xz-panel p-8 text-xs text-[#60646c]">
             Loading scans...
           </div>
         </AppShell>

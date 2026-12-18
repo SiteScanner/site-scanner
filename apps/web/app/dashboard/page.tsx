@@ -24,6 +24,7 @@ import {
   Radar,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   TriangleAlert,
   Zap,
 } from "lucide-react";
@@ -54,6 +55,7 @@ const PROFILE_OPTIONS: {
   { id: "safe", label: "Safe", meta: "7 QA checks", icon: ShieldCheck },
   { id: "standard", label: "Standard", meta: "14 engines", icon: Radar },
   { id: "deep", label: "Deep", meta: "15 engines + browser", icon: Zap },
+  { id: "ai_full", label: "Full AI Audit", meta: "Deep + Gemini AI", icon: Sparkles },
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -61,8 +63,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const SEV = {
   critical: { label: "Critical", color: "#f43f5e" },
   high: { label: "High", color: "#f59e0b" },
-  medium: { label: "Medium", color: "#7c5cff" },
-  low: { label: "Low", color: "#2457ff" },
+  medium: { label: "Medium", color: "#2c323b" },
+  low: { label: "Low", color: "#d95d39" },
 } as const;
 
 /** Animated score ring for the posture hero. */
@@ -132,15 +134,10 @@ function KpiCard({
 }) {
   return (
     <div className="xz-panel relative overflow-hidden p-5 transition-shadow hover:shadow-[var(--shadow-md)]">
-      <div
-        aria-hidden="true"
-        className="absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-[0.12] blur-2xl"
-        style={{ backgroundColor: color }}
-      />
       <div className="relative flex items-start justify-between">
         <span
           className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
-          style={{ backgroundColor: color, boxShadow: `0 8px 18px -8px ${color}` }}
+          style={{ backgroundColor: color }}
         >
           <Icon className="h-5 w-5" />
         </span>
@@ -291,23 +288,11 @@ export default function DashboardPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: EASE }}
-        className="relative mb-6 overflow-hidden rounded-[24px] p-6 text-white shadow-[0_24px_50px_-24px_rgba(36,87,255,0.65)] sm:p-8"
-        style={{
-          background:
-            "linear-gradient(125deg, #2457ff 0%, #4a3cff 55%, #7c5cff 100%)",
-        }}
+        className="relative mb-6 overflow-hidden rounded-[24px] border border-[#272c33] bg-[#15191e] p-6 text-white shadow-[0_16px_36px_-20px_rgba(21,25,30,0.35)] sm:p-8"
       >
         <div
           aria-hidden="true"
-          className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#f43f5e]/30 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-40"
+          className="absolute inset-0 opacity-30"
           style={{
             backgroundImage:
               "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
@@ -357,7 +342,7 @@ export default function DashboardPage() {
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/targets/new"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-[#2457ff] shadow-lg transition hover:bg-[#eef2ff]"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-[#d95d39] shadow-lg transition hover:bg-[#fcf4f1]"
             >
               <Plus className="h-4 w-4" />
               New scan
@@ -379,7 +364,7 @@ export default function DashboardPage() {
       <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           icon={Globe}
-          color="#2457ff"
+          color="#d95d39"
           label="Verified targets"
           value={verifiedCount}
           suffix={`/ ${targets.length}`}
@@ -394,7 +379,7 @@ export default function DashboardPage() {
         />
         <KpiCard
           icon={Network}
-          color="#7c5cff"
+          color="#2c323b"
           label="Endpoints mapped"
           value={totalEndpoints}
           hint={`Across ${scans.length} ${scans.length === 1 ? "scan" : "scans"}`}
@@ -475,20 +460,20 @@ export default function DashboardPage() {
               >
                 <defs>
                   <linearGradient id="epFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2457ff" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#2457ff" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#d95d39" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#d95d39" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="sigFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#f43f5e" stopOpacity={0.24} />
                     <stop offset="100%" stopColor="#f43f5e" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="epStroke" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#2457ff" />
-                    <stop offset="100%" stopColor="#7c5cff" />
+                    <stop offset="0%" stopColor="#d95d39" />
+                    <stop offset="100%" stopColor="#2c323b" />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
-                  stroke="#eff1f6"
+                  stroke="#f3f3f7"
                   strokeDasharray="4 4"
                   vertical={false}
                 />
@@ -496,20 +481,20 @@ export default function DashboardPage() {
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#545f75", fontSize: 11 }}
+                  tick={{ fill: "#60646c", fontSize: 11 }}
                   dy={8}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#8792a5", fontSize: 11 }}
+                  tick={{ fill: "#8b8d98", fontSize: 11 }}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0a1033",
+                    backgroundColor: "#15191e",
                     border: "none",
                     borderRadius: "12px",
-                    boxShadow: "0 12px 28px -8px rgba(10,16,51,0.45)",
+                    boxShadow: "0 12px 28px -8px rgba(21,25,30,0.45)",
                     fontSize: "12px",
                   }}
                   labelStyle={{
@@ -526,7 +511,7 @@ export default function DashboardPage() {
                   stroke="url(#epStroke)"
                   strokeWidth={3}
                   fill="url(#epFill)"
-                  activeDot={{ r: 5, fill: "#2457ff", stroke: "#fff", strokeWidth: 2 }}
+                  activeDot={{ r: 5, fill: "#d95d39", stroke: "#fff", strokeWidth: 2 }}
                 />
                 <Area
                   type="monotone"
@@ -543,7 +528,7 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-5 px-6 pb-5 text-[12.5px] font-medium text-[var(--muted)]">
             <span className="inline-flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#2457ff] to-[#7c5cff]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#d95d39] to-[#2c323b]" />
               Endpoints mapped
             </span>
             <span className="inline-flex items-center gap-2">
@@ -623,7 +608,7 @@ export default function DashboardPage() {
                 <legend className="mb-2 text-[13px] font-semibold text-[var(--text)]">
                   Profile
                 </legend>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {PROFILE_OPTIONS.map((p) => {
                     const active = quickProfile === p.id;
                     const Icon = p.icon;
@@ -636,7 +621,7 @@ export default function DashboardPage() {
                         className={cn(
                           "flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition",
                           active
-                            ? "border-[#2457ff] bg-[#eef2ff] shadow-[0_6px_16px_-10px_rgba(36,87,255,0.8)]"
+                            ? "border-[#d95d39] bg-[#fcf4f1] shadow-[0_6px_16px_-10px_rgba(21,25,30,0.8)]"
                             : "border-[var(--border)] bg-white hover:border-[var(--border-strong)]"
                         )}
                       >
@@ -644,7 +629,7 @@ export default function DashboardPage() {
                           className={cn(
                             "flex h-8 w-8 items-center justify-center rounded-lg",
                             active
-                              ? "bg-[#2457ff] text-white"
+                              ? "bg-[#d95d39] text-white"
                               : "bg-[var(--surface-sunken)] text-[var(--muted)]"
                           )}
                         >
@@ -654,7 +639,7 @@ export default function DashboardPage() {
                           <span
                             className={cn(
                               "block text-[13px] font-bold",
-                              active ? "text-[#2457ff]" : "text-[var(--text-strong)]"
+                              active ? "text-[#d95d39]" : "text-[var(--text-strong)]"
                             )}
                           >
                             {p.label}
@@ -747,7 +732,7 @@ export default function DashboardPage() {
               <tbody className="text-[13.5px]">
                 {topFindings.map((f) => {
                   const sevColor =
-                    SEV[f.severity as keyof typeof SEV]?.color ?? "#8792a5";
+                    SEV[f.severity as keyof typeof SEV]?.color ?? "#8b8d98";
                   return (
                     <tr
                       key={f.id}
@@ -764,7 +749,7 @@ export default function DashboardPage() {
                       <td className="max-w-md px-4 py-3.5">
                         <Link
                           href={`/scans/${f.scanId}/report?finding=${f.id}`}
-                          className="block truncate font-semibold text-[var(--text-strong)] hover:text-[#2457ff]"
+                          className="block truncate font-semibold text-[var(--text-strong)] hover:text-[#d95d39]"
                         >
                           {f.title}
                         </Link>
@@ -788,7 +773,7 @@ export default function DashboardPage() {
                       <td className="px-6 py-3.5 text-right">
                         <Link
                           href={`/scans/${f.scanId}/report?finding=${f.id}`}
-                          className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#2457ff] transition hover:bg-[#eef2ff]"
+                          className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#d95d39] transition hover:bg-[#fcf4f1]"
                         >
                           Inspect
                           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -812,7 +797,7 @@ export default function DashboardPage() {
             </h2>
             <Link
               href="/scans"
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2457ff] hover:underline"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#d95d39] hover:underline"
             >
               All scans <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -835,7 +820,7 @@ export default function DashboardPage() {
                   }
                   className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-[var(--surface-muted)]"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2457ff] to-[#7c5cff] text-white shadow-[0_6px_14px_-6px_rgba(36,87,255,0.8)]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#d95d39] to-[#2c323b] text-white shadow-[0_6px_14px_-6px_rgba(21,25,30,0.8)]">
                     <Radar className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -876,7 +861,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-4">
               <Link
                 href="/targets/new"
-                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2457ff] hover:underline"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#d95d39] hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" /> Add
               </Link>
@@ -923,7 +908,7 @@ export default function DashboardPage() {
                   {t.lastScanId ? (
                     <Link
                       href={`/scans/${t.lastScanId}/report`}
-                      className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#2457ff] transition hover:bg-[#eef2ff]"
+                      className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#d95d39] transition hover:bg-[#fcf4f1]"
                     >
                       Report
                     </Link>

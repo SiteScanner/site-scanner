@@ -37,8 +37,8 @@ const AttackSurface3D = dynamic(
 
 /* Brand accents (Wiz-style: one strong blue, vivid supporting hues). */
 const C = {
-  blue: "#2457ff",
-  violet: "#7c5cff",
+  blue: "#d95d39",
+  violet: "#2c323b",
   pink: "#f43f5e",
   teal: "#0fb5a6",
   amber: "#f59e0b",
@@ -188,11 +188,11 @@ function SurfaceVisual() {
     { h: "admin.acme-payments.io", t: "Django", ok: true },
   ];
   return (
-    <div className="rounded-2xl bg-white/85 p-4 shadow-[0_10px_30px_-12px_rgba(36,87,255,0.35)] ring-1 ring-black/5">
-      <div className="mb-3 flex items-center gap-2 font-mono text-[12px] text-[#5b6678]">
+    <div className="rounded-2xl bg-white/85 p-4 shadow-[0_10px_30px_-12px_rgba(21,25,30,0.35)] ring-1 ring-black/5">
+      <div className="mb-3 flex items-center gap-2 font-mono text-[12px] text-[#60646c]">
         <Globe className="h-3.5 w-3.5" style={{ color: C.blue }} />
         acme-payments.io
-        <span className="ml-auto rounded-full bg-[#2457ff]/10 px-2 py-0.5 font-sans text-[11px] font-semibold text-[#2457ff]">
+        <span className="ml-auto rounded-full bg-[#d95d39]/10 px-2 py-0.5 font-sans text-[11px] font-semibold text-[#d95d39]">
           42 hosts
         </span>
       </div>
@@ -204,14 +204,14 @@ function SurfaceVisual() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 + i * 0.08, duration: 0.4, ease: EASE }}
-            className="flex items-center gap-2.5 rounded-lg bg-[#f6f7fb] px-3 py-2 text-[12.5px]"
+            className="flex items-center gap-2.5 rounded-lg bg-[#f9f9fb] px-3 py-2 text-[12.5px]"
           >
             <span
               className="h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: x.ok ? C.teal : C.pink }}
             />
             <span className="truncate font-mono text-[#1f2937]">{x.h}</span>
-            <span className="ml-auto shrink-0 text-[11.5px] text-[#8792a5]">{x.t}</span>
+            <span className="ml-auto shrink-0 text-[11.5px] text-[#8b8d98]">{x.t}</span>
           </motion.li>
         ))}
       </ul>
@@ -221,7 +221,7 @@ function SurfaceVisual() {
 
 function ProofVisual() {
   return (
-    <div className="overflow-hidden rounded-2xl bg-[#0b1033] shadow-[0_10px_30px_-12px_rgba(10,16,51,0.6)]">
+    <div className="overflow-hidden rounded-2xl bg-[#0b1033] shadow-[0_10px_30px_-12px_rgba(21,25,30,0.6)]">
       <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#f43f5e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" />
@@ -251,7 +251,7 @@ function SeverityVisual() {
     <div className="space-y-2.5 rounded-2xl bg-white/85 p-4 ring-1 ring-black/5">
       {rows.map((r, i) => (
         <div key={r.l} className="flex items-center gap-3 text-[12.5px]">
-          <span className="w-14 text-[#5b6678]">{r.l}</span>
+          <span className="w-14 text-[#60646c]">{r.l}</span>
           <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#eef0f6]">
             <motion.div
               initial={{ width: 0 }}
@@ -354,7 +354,7 @@ export default function LandingPage() {
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-4 py-2 text-[14.5px] font-medium text-[#3b4556] transition-colors hover:bg-[#2457ff]/[0.07] hover:text-[#2457ff]"
+                className="rounded-full px-4 py-2 text-[14.5px] font-medium text-[#3b4556] transition-colors hover:bg-[#d95d39]/[0.07] hover:text-[#d95d39]"
               >
                 {item.label}
               </a>
@@ -369,7 +369,7 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/register"
-              className="rounded-full bg-[#2457ff] px-5 py-2.5 text-[14.5px] font-semibold text-white shadow-[0_6px_20px_-6px_rgba(36,87,255,0.7)] transition hover:bg-[#1a46e0]"
+              className="rounded-full bg-[#d95d39] px-5 py-2.5 text-[14.5px] font-semibold text-white shadow-[0_6px_20px_-6px_rgba(21,25,30,0.7)] transition hover:bg-[#b24322]"
             >
               Get a free scan
             </Link>
@@ -381,8 +381,8 @@ export default function LandingPage() {
         {/* ---------------- Hero ---------------- */}
         <section className="relative">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -left-40 -top-40 h-[560px] w-[560px] rounded-full bg-[#2457ff]/25 blur-[120px]" />
-            <div className="absolute right-[-120px] top-[-80px] h-[520px] w-[520px] rounded-full bg-[#7c5cff]/25 blur-[120px]" />
+            <div className="absolute -left-40 -top-40 h-[560px] w-[560px] rounded-full bg-[#d95d39]/25 blur-[120px]" />
+            <div className="absolute right-[-120px] top-[-80px] h-[520px] w-[520px] rounded-full bg-[#2c323b]/25 blur-[120px]" />
             <div className="absolute right-[20%] top-[340px] h-[380px] w-[380px] rounded-full bg-[#f43f5e]/15 blur-[120px]" />
             <div className="absolute left-[30%] top-[420px] h-[320px] w-[320px] rounded-full bg-[#0fb5a6]/15 blur-[110px]" />
           </div>
@@ -394,9 +394,9 @@ export default function LandingPage() {
               transition={{ duration: 0.6, ease: EASE }}
             >
               <Eyebrow>Deterministic web and API security</Eyebrow>
-              <h1 className="mt-6 text-[46px] font-extrabold leading-[1.02] tracking-[-0.045em] text-[#0a1033] sm:text-[64px] xl:text-[72px]">
+              <h1 className="mt-6 text-[46px] font-extrabold leading-[1.02] tracking-[-0.045em] text-[#15191e] sm:text-[64px] xl:text-[72px]">
                 Vulnerability scanning you can{" "}
-                <span className="relative whitespace-nowrap text-[#2457ff]">
+                <span className="relative whitespace-nowrap text-[#d95d39]">
                   actually trust
                   <svg
                     aria-hidden="true"
@@ -426,14 +426,14 @@ export default function LandingPage() {
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Link
                   href="/register"
-                  className="group inline-flex items-center gap-2 rounded-full bg-[#2457ff] px-7 py-3.5 text-[16px] font-semibold text-white shadow-[0_10px_30px_-8px_rgba(36,87,255,0.75)] transition hover:bg-[#1a46e0]"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#d95d39] px-7 py-3.5 text-[16px] font-semibold text-white shadow-[0_10px_30px_-8px_rgba(21,25,30,0.75)] transition hover:bg-[#b24322]"
                 >
                   Start scanning free
                   <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
                 </Link>
                 <a
                   href="#platform"
-                  className="inline-flex items-center rounded-full bg-white px-7 py-3.5 text-[16px] font-semibold text-[#0a1033] shadow-sm ring-1 ring-black/10 transition hover:ring-black/20"
+                  className="inline-flex items-center rounded-full bg-white px-7 py-3.5 text-[16px] font-semibold text-[#15191e] shadow-sm ring-1 ring-black/10 transition hover:ring-black/20"
                 >
                   Explore the platform
                 </a>
@@ -455,17 +455,16 @@ export default function LandingPage() {
               transition={{ duration: 1, delay: 0.1, ease: EASE }}
               className="relative mx-auto aspect-square w-full max-w-[600px]"
             >
-              <div className="absolute inset-[12%] rounded-full bg-white/60 blur-2xl" />
               <AttackSurface3D className="absolute inset-0" />
 
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute left-[2%] top-[18%] rounded-2xl bg-white px-4 py-3 shadow-[0_14px_40px_-14px_rgba(36,87,255,0.45)] ring-1 ring-black/5"
+                className="absolute left-[2%] top-[18%] rounded-2xl bg-white px-4 py-3 shadow-[0_14px_40px_-14px_rgba(21,25,30,0.45)] ring-1 ring-black/5"
               >
-                <p className="text-[12px] font-medium text-[#5b6678]">Attack surface</p>
-                <p className="text-[22px] font-extrabold tracking-tight text-[#0a1033]">
-                  42 <span className="text-[14px] font-semibold text-[#5b6678]">hosts</span>
+                <p className="text-[12px] font-medium text-[#60646c]">Attack surface</p>
+                <p className="text-[22px] font-extrabold tracking-tight text-[#15191e]">
+                  42 <span className="text-[14px] font-semibold text-[#60646c]">hosts</span>
                 </p>
               </motion.div>
 
@@ -479,14 +478,14 @@ export default function LandingPage() {
                 </span>
                 <div>
                   <p className="text-[12px] font-semibold text-[#f43f5e]">Critical · verified</p>
-                  <p className="text-[14px] font-bold text-[#0a1033]">SQL injection in /orders</p>
+                  <p className="text-[14px] font-bold text-[#15191e]">SQL injection in /orders</p>
                 </div>
               </motion.div>
 
               <motion.div
                 animate={{ y: [0, -6, 0] }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                className="absolute right-[6%] top-[6%] rounded-full bg-[#0a1033] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-lg"
+                className="absolute right-[6%] top-[6%] rounded-full bg-[#15191e] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-lg"
               >
                 <span className="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-[#5eead4]" />
                 Scan running
@@ -496,14 +495,14 @@ export default function LandingPage() {
 
           {/* stack strip */}
           <div className="relative mx-auto max-w-7xl px-6 pb-16">
-            <p className="text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-[#8792a5]">
+            <p className="text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-[#8b8d98]">
               Fingerprints and tests the stacks you ship on
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
               {STACK.map((s) => (
                 <span
                   key={s}
-                  className="text-[19px] font-bold tracking-tight text-[#0a1033]/35 transition-colors hover:text-[#0a1033]/70"
+                  className="text-[19px] font-bold tracking-tight text-[#15191e]/35 transition-colors hover:text-[#15191e]/70"
                 >
                   {s}
                 </span>
@@ -516,14 +515,11 @@ export default function LandingPage() {
         <section className="px-4 sm:px-6">
           <div
             ref={shotRef}
-            className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] px-5 pt-14 sm:px-14 sm:pt-20"
+            className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] border border-[#272c33] bg-[#15191e] px-5 pt-14 sm:px-14 sm:pt-20"
             style={{
-              background: `linear-gradient(135deg, ${C.blue} 0%, #4a3cff 55%, ${C.violet} 100%)`,
               perspective: 1800,
             }}
           >
-            <div aria-hidden="true" className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/15 blur-3xl" />
-            <div aria-hidden="true" className="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-[#f43f5e]/30 blur-3xl" />
 
             <Reveal className="relative mx-auto max-w-3xl text-center text-white">
               <h2 className="text-[34px] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-[48px]">
@@ -537,7 +533,7 @@ export default function LandingPage() {
 
             <motion.div
               style={{ rotateX: tilt, scale: lift, transformOrigin: "50% 0%" }}
-              className="relative mx-auto mt-12 max-w-5xl overflow-hidden rounded-t-2xl bg-white shadow-[0_40px_80px_-20px_rgba(10,16,51,0.55)] ring-1 ring-white/40 will-change-transform"
+              className="relative mx-auto mt-12 max-w-5xl overflow-hidden rounded-t-2xl bg-white shadow-[0_40px_80px_-20px_rgba(21,25,30,0.55)] ring-1 ring-white/40 will-change-transform"
             >
               <Image
                 src="/images/product-dashboard.png"
@@ -555,17 +551,17 @@ export default function LandingPage() {
           <div className="mx-auto max-w-7xl px-6">
             <Reveal className="max-w-3xl">
               <Eyebrow color={C.violet}>The platform</Eyebrow>
-              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#0a1033] sm:text-[52px]">
+              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#15191e] sm:text-[52px]">
                 From one URL to a report you can act on
               </h2>
             </Reveal>
 
             <div className="mt-14 grid gap-5 md:grid-cols-6">
               <Reveal className="md:col-span-4">
-                <TiltCard className="rounded-[28px] bg-gradient-to-br from-[#e8eeff] to-[#f1edff] p-8 sm:p-10">
+                <TiltCard className="rounded-[28px] border border-[#e4e6ec] bg-[#f3f3f7] p-8 sm:p-10">
                   <div className="grid h-full gap-8 sm:grid-cols-2 sm:items-center">
                     <div>
-                      <h3 className="text-[26px] font-extrabold tracking-[-0.03em] text-[#0a1033]">
+                      <h3 className="text-[26px] font-extrabold tracking-[-0.03em] text-[#15191e]">
                         Map your whole attack surface
                       </h3>
                       <p className="mt-3 text-[16px] leading-relaxed text-[#3b4556]">
@@ -580,9 +576,9 @@ export default function LandingPage() {
               </Reveal>
 
               <Reveal className="md:col-span-2" delay={0.06}>
-                <TiltCard className="flex flex-col justify-between rounded-[28px] bg-[#0a1033] p-8 text-white">
+                <TiltCard className="flex flex-col justify-between rounded-[28px] bg-[#15191e] p-8 text-white">
                   <div>
-                    <p className="bg-gradient-to-br from-white to-[#a5b4ff] bg-clip-text text-[80px] font-extrabold leading-none tracking-[-0.05em] text-transparent">
+                    <p className="text-[80px] font-extrabold leading-none tracking-[-0.05em] text-white">
                       0
                     </p>
                     <h3 className="mt-3 text-[22px] font-extrabold tracking-[-0.02em]">
@@ -597,8 +593,8 @@ export default function LandingPage() {
               </Reveal>
 
               <Reveal className="md:col-span-3" delay={0.04}>
-                <TiltCard className="rounded-[28px] bg-gradient-to-br from-[#fff0f3] to-[#fff6ec] p-8">
-                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#0a1033]">
+                <TiltCard className="rounded-[28px] border border-[#e4e6ec] bg-[#f3f3f7] p-8">
+                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#15191e]">
                     Proven by execution
                   </h3>
                   <p className="mb-6 mt-2 text-[15.5px] leading-relaxed text-[#3b4556]">
@@ -610,8 +606,8 @@ export default function LandingPage() {
               </Reveal>
 
               <Reveal className="md:col-span-3" delay={0.08}>
-                <TiltCard className="rounded-[28px] bg-gradient-to-br from-[#f1edff] to-[#e9f9f6] p-8">
-                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#0a1033]">
+                <TiltCard className="rounded-[28px] border border-[#e4e6ec] bg-[#f3f3f7] p-8">
+                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#15191e]">
                     Ranked by real severity
                   </h3>
                   <p className="mb-6 mt-2 text-[15.5px] leading-relaxed text-[#3b4556]">
@@ -623,8 +619,8 @@ export default function LandingPage() {
               </Reveal>
 
               <Reveal className="md:col-span-4" delay={0.04}>
-                <TiltCard className="rounded-[28px] bg-gradient-to-br from-[#e8eeff] to-[#eef9ff] p-8">
-                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#0a1033]">
+                <TiltCard className="rounded-[28px] border border-[#e4e6ec] bg-[#f3f3f7] p-8">
+                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#15191e]">
                     Six isolated stages, fully auditable
                   </h3>
                   <p className="mb-7 mt-2 text-[15.5px] leading-relaxed text-[#3b4556]">
@@ -636,8 +632,8 @@ export default function LandingPage() {
               </Reveal>
 
               <Reveal className="md:col-span-2" delay={0.08}>
-                <TiltCard className="rounded-[28px] bg-gradient-to-br from-[#e9f9f6] to-[#f0fbff] p-8">
-                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#0a1033]">
+                <TiltCard className="rounded-[28px] border border-[#e4e6ec] bg-[#f3f3f7] p-8">
+                  <h3 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#15191e]">
                     Share it your way
                   </h3>
                   <p className="mb-6 mt-2 text-[15.5px] leading-relaxed text-[#3b4556]">
@@ -651,11 +647,11 @@ export default function LandingPage() {
         </section>
 
         {/* ---------------- How it works ---------------- */}
-        <section id="how" className="scroll-mt-20 bg-[#f6f7fb] py-24 sm:py-32">
+        <section id="how" className="scroll-mt-20 bg-[#f9f9fb] py-24 sm:py-32">
           <div className="mx-auto max-w-7xl px-6">
             <Reveal className="mx-auto max-w-3xl text-center">
               <Eyebrow color={C.teal}>How it works</Eyebrow>
-              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#0a1033] sm:text-[52px]">
+              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#15191e] sm:text-[52px]">
                 Your first verified scan in three steps
               </h2>
             </Reveal>
@@ -680,7 +676,7 @@ export default function LandingPage() {
                 <Reveal key={s.t} delay={i * 0.08}>
                   <TiltCard
                     max={5}
-                    className="rounded-[28px] bg-white p-8 shadow-[0_20px_50px_-30px_rgba(10,16,51,0.35)] ring-1 ring-black/5"
+                    className="rounded-[28px] bg-white p-8 shadow-[0_20px_50px_-30px_rgba(21,25,30,0.35)] ring-1 ring-black/5"
                   >
                     <span
                       className="flex h-14 w-14 items-center justify-center rounded-2xl text-[24px] font-extrabold text-white"
@@ -691,7 +687,7 @@ export default function LandingPage() {
                     >
                       {i + 1}
                     </span>
-                    <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em] text-[#0a1033]">
+                    <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em] text-[#15191e]">
                       {s.t}
                     </h3>
                     <p className="mt-2.5 text-[16px] leading-relaxed text-[#3b4556]">
@@ -706,12 +702,12 @@ export default function LandingPage() {
 
         {/* ---------------- Safeguards ---------------- */}
         <section id="safeguards" className="scroll-mt-20 px-4 py-24 sm:px-6 sm:py-32">
-          <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#0a1033] px-8 py-16 text-white sm:px-14 sm:py-20">
-            <div aria-hidden="true" className="absolute -right-20 top-0 h-96 w-96 rounded-full bg-[#2457ff]/40 blur-[100px]" />
-            <div aria-hidden="true" className="absolute -left-10 bottom-0 h-72 w-72 rounded-full bg-[#7c5cff]/35 blur-[100px]" />
+          <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#15191e] px-8 py-16 text-white sm:px-14 sm:py-20">
+            <div aria-hidden="true" className="absolute -right-20 top-0 h-96 w-96 rounded-full bg-[#d95d39]/40 blur-[100px]" />
+            <div aria-hidden="true" className="absolute -left-10 bottom-0 h-72 w-72 rounded-full bg-[#2c323b]/35 blur-[100px]" />
             <div className="relative grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:items-center">
               <Reveal>
-                <Eyebrow color="#8fb0ff">Safe by design</Eyebrow>
+                <Eyebrow color="#e4967e">Safe by design</Eyebrow>
                 <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-[48px]">
                   It can only scan what you own
                 </h2>
@@ -751,7 +747,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-7xl px-6">
             <Reveal className="mx-auto max-w-3xl text-center">
               <Eyebrow color={C.pink}>Pricing</Eyebrow>
-              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#0a1033] sm:text-[52px]">
+              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#15191e] sm:text-[52px]">
                 Simple plans, no per-scan surprises
               </h2>
               <div
@@ -767,8 +763,8 @@ export default function LandingPage() {
                     onClick={() => setCycle(c)}
                     className={`rounded-full px-5 py-2 transition ${
                       cycle === c
-                        ? "bg-white text-[#0a1033] shadow-sm"
-                        : "text-[#5b6678] hover:text-[#0a1033]"
+                        ? "bg-white text-[#15191e] shadow-sm"
+                        : "text-[#60646c] hover:text-[#15191e]"
                     }`}
                   >
                     {c === "annual" ? "Annual · save 20%" : "Monthly"}
@@ -783,14 +779,9 @@ export default function LandingPage() {
                   <div
                     className={`relative flex h-full flex-col rounded-[28px] p-9 ${
                       t.featured
-                        ? "text-white shadow-[0_30px_60px_-20px_rgba(36,87,255,0.6)]"
+                        ? "border border-[#272c33] bg-[#15191e] text-white shadow-[0_20px_40px_-24px_rgba(21,25,30,0.35)]"
                         : "bg-white ring-1 ring-black/10"
                     }`}
-                    style={
-                      t.featured
-                        ? { background: `linear-gradient(160deg, ${C.blue}, #4a3cff 60%, ${C.violet})` }
-                        : undefined
-                    }
                   >
                     <div className="flex items-center justify-between">
                       <h3 className="text-[20px] font-extrabold">{t.name}</h3>
@@ -800,14 +791,14 @@ export default function LandingPage() {
                         </span>
                       )}
                     </div>
-                    <p className={`mt-2 min-h-[48px] text-[15px] leading-relaxed ${t.featured ? "text-white/80" : "text-[#5b6678]"}`}>
+                    <p className={`mt-2 min-h-[48px] text-[15px] leading-relaxed ${t.featured ? "text-white/80" : "text-[#60646c]"}`}>
                       {t.desc}
                     </p>
                     <p className="mt-6 flex items-baseline gap-1.5">
                       <span className="text-[52px] font-extrabold tabular-nums leading-none tracking-[-0.05em]">
                         {cycle === "annual" ? t.annual : t.monthly}
                       </span>
-                      <span className={t.featured ? "text-white/75" : "text-[#5b6678]"}>
+                      <span className={t.featured ? "text-white/75" : "text-[#60646c]"}>
                         / month
                       </span>
                     </p>
@@ -815,8 +806,8 @@ export default function LandingPage() {
                       href={t.href}
                       className={`mt-8 inline-flex items-center justify-center gap-2 rounded-full py-3 text-[15px] font-bold transition ${
                         t.featured
-                          ? "bg-white text-[#2457ff] hover:bg-[#eef2ff]"
-                          : "bg-[#0a1033] text-white hover:bg-[#1a2152]"
+                          ? "bg-white text-[#d95d39] hover:bg-[#fcf4f1]"
+                          : "bg-[#15191e] text-white hover:bg-[#1a2152]"
                       }`}
                     >
                       {t.cta}
@@ -827,7 +818,7 @@ export default function LandingPage() {
                         <li key={f} className="flex items-start gap-3 text-[15px]">
                           <span
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                              t.featured ? "bg-white/20" : "bg-[#2457ff]/10"
+                              t.featured ? "bg-white/20" : "bg-[#d95d39]/10"
                             }`}
                           >
                             <Check
@@ -848,11 +839,11 @@ export default function LandingPage() {
         </section>
 
         {/* ---------------- FAQ ---------------- */}
-        <section id="faq" className="scroll-mt-20 bg-[#f6f7fb] py-24 sm:py-32">
+        <section id="faq" className="scroll-mt-20 bg-[#f9f9fb] py-24 sm:py-32">
           <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[1fr_1.6fr]">
             <Reveal>
               <Eyebrow color={C.blue}>FAQ</Eyebrow>
-              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#0a1033] sm:text-[48px]">
+              <h2 className="mt-5 text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#15191e] sm:text-[48px]">
                 Questions, answered
               </h2>
             </Reveal>
@@ -865,11 +856,11 @@ export default function LandingPage() {
                       type="button"
                       aria-expanded={open}
                       onClick={() => setOpenFaq(open ? null : i)}
-                      className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left text-[17px] font-bold text-[#0a1033]"
+                      className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left text-[17px] font-bold text-[#15191e]"
                     >
                       {f.q}
                       <ChevronDown
-                        className={`h-5 w-5 shrink-0 text-[#2457ff] transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+                        className={`h-5 w-5 shrink-0 text-[#d95d39] transition-transform duration-300 ${open ? "rotate-180" : ""}`}
                       />
                     </button>
                     <AnimatePresence initial={false}>
@@ -897,10 +888,8 @@ export default function LandingPage() {
         {/* ---------------- CTA ---------------- */}
         <section className="px-4 py-24 sm:px-6">
           <div
-            className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] px-8 py-20 text-center text-white"
-            style={{ background: `linear-gradient(120deg, ${C.blue}, #4a3cff 50%, ${C.pink})` }}
+            className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] border border-[#272c33] bg-[#15191e] px-8 py-20 text-center text-white"
           >
-            <div aria-hidden="true" className="absolute left-1/2 top-0 h-72 w-[640px] -translate-x-1/2 rounded-full bg-white/20 blur-3xl" />
             <h2 className="relative mx-auto max-w-3xl text-[38px] font-extrabold leading-[1.05] tracking-[-0.04em] sm:text-[56px]">
               Find out what is actually exploitable
             </h2>
@@ -910,7 +899,7 @@ export default function LandingPage() {
             <div className="relative mt-10 flex flex-wrap justify-center gap-3">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-[16px] font-bold text-[#2457ff] shadow-xl transition hover:bg-[#eef2ff]"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-[16px] font-bold text-[#d95d39] shadow-xl transition hover:bg-[#fcf4f1]"
               >
                 Start scanning free
                 <ArrowRight className="h-[18px] w-[18px]" />
@@ -931,7 +920,7 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <SentinelBrand />
-            <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-[#5b6678]">
+            <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-[#60646c]">
               Deterministic, proof-verified security scanning for web apps and
               APIs.
             </p>
@@ -942,13 +931,13 @@ export default function LandingPage() {
             { h: "Account", l: [["Log in", "/login"], ["Create account", "/register"], ["Billing", "/billing"], ["Platform admin", "/admin"]] },
           ].map((col) => (
             <div key={col.h}>
-              <h4 className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#0a1033]">
+              <h4 className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#15191e]">
                 {col.h}
               </h4>
               <ul className="mt-4 space-y-2.5">
                 {col.l.map(([label, href]) => (
                   <li key={label}>
-                    <Link href={href} className="text-[14.5px] text-[#5b6678] hover:text-[#2457ff]">
+                    <Link href={href} className="text-[14.5px] text-[#60646c] hover:text-[#d95d39]">
                       {label}
                     </Link>
                   </li>
@@ -958,7 +947,7 @@ export default function LandingPage() {
           ))}
         </div>
         <div className="border-t border-black/[0.06]">
-          <p className="mx-auto max-w-7xl px-6 py-6 text-[13px] text-[#8792a5]">
+          <p className="mx-auto max-w-7xl px-6 py-6 text-[13px] text-[#8b8d98]">
             &copy; {new Date().getFullYear()} SentinelScan. Scan only what you own.
           </p>
         </div>

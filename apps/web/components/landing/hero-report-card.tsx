@@ -19,11 +19,6 @@ const PIPELINE = [
 export function HeroReportCard() {
   return (
     <div className="relative mx-auto w-full max-w-[560px]">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-6 -z-10 rounded-[32px] bg-gradient-to-br from-[#dbe6ff] via-transparent to-[#e8eefc] blur-2xl"
-      />
-
       {/* Finding card */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
@@ -57,7 +52,7 @@ export function HeroReportCard() {
           </div>
 
           <div className="overflow-hidden rounded-lg bg-[#0b1220]">
-            <div className="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2 text-[11px] text-[#8792a5]">
+            <div className="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2 text-[11px] text-[#8b8d98]">
               <Terminal className="h-3.5 w-3.5" />
               Reproduce with cURL
             </div>

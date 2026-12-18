@@ -1,69 +1,70 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   SentinelScan design system
-   Light, refined enterprise UI. Neutral slate scale + one confident brand
-   blue; colour is reserved for meaning (severity, status, action).
+   SentinelScan design system — Brex Editorial
+   Razor-sharp Swiss enterprise UI: cool snow surfaces, deep obsidian ink,
+   and one surgical vermilion action accent. Color is reserved for meaning.
    ========================================================================== */
 
 :root {
   /* Surfaces */
-  --background: #f6f7fb;
+  --background: #f9f9fb;
   --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --surface-sunken: #f1f3f6;
+  --surface-muted: #f3f3f7;
+  --surface-sunken: #eceef3;
   --card: var(--surface);
 
   /* Text */
-  --foreground: #0a1033;
-  --text-strong: #0a1033;
-  --text: #1f2740;
-  --muted: #545f75;
-  --subtle: #8792a5;
+  --foreground: #15191e;
+  --text-strong: #15191e;
+  --text: #2a2f36;
+  --muted: #60646c;
+  --subtle: #8b8d98;
 
   /* Lines */
-  --border: #e6e8f0;
-  --border-strong: #d3d8e4;
-  --divider: #eff1f6;
+  --border: #e4e6ec;
+  --border-strong: #d1d5df;
+  --divider: #edeff4;
 
-  /* Brand */
-  --primary: #2457ff;
-  --primary-bright: #3b6bff;
-  --primary-hover: #3b6bff;
-  --primary-press: #1a46e0;
+  /* Brand — Brex Editorial Signal Vermilion */
+  --primary: #d95d39;
+  --primary-bright: #e27252;
+  --primary-hover: #c44e2b;
+  --primary-press: #c42300;
   --primary-foreground: #ffffff;
-  --primary-soft: #eef2ff;
-  --primary-soft-border: #d6dfff;
-  --violet: #7c5cff;
-  --pink: #f43f5e;
-  --teal: #0fb5a6;
+  --primary-soft: #fcf4f1;
+  --primary-soft-border: #f2d6cc;
+  --violet: #2c323b;
+  --pink: #e11d48;
+  --teal: #0e6b45;
   --accent: var(--primary-soft);
 
   /* Semantic */
-  --critical: #b42318;
-  --critical-soft: #fef3f2;
-  --high: #c4320a;
-  --high-soft: #fff4ed;
-  --medium: #b54708;
-  --medium-soft: #fffaeb;
-  --low: #175cd3;
-  --low-soft: #eff8ff;
-  --success: #067647;
-  --success-soft: #ecfdf3;
+  --critical: #c42300;
+  --critical-soft: #fcf4f1;
+  --high: #a65300;
+  --high-soft: #fff6e8;
+  --medium: #9a6700;
+  --medium-soft: #fefce8;
+  --low: #1d4ed8;
+  --low-soft: #eff6ff;
+  --success: #0e6b45;
+  --success-soft: #ebf9f2;
 
   /* Shape + elevation */
   --radius: 16px;
   --radius-sm: 10px;
   --radius-lg: 22px;
-  --shadow-xs: 0 1px 2px rgba(10, 16, 51, 0.04);
-  --shadow-sm: 0 2px 8px -2px rgba(10, 16, 51, 0.08), 0 1px 2px rgba(10, 16, 51, 0.04);
-  --shadow-md: 0 12px 28px -12px rgba(10, 16, 51, 0.18), 0 2px 6px -2px rgba(10, 16, 51, 0.05);
-  --shadow-lg: 0 30px 60px -24px rgba(10, 16, 51, 0.3), 0 6px 12px -6px rgba(10, 16, 51, 0.06);
-  --shadow-brand: 0 8px 22px -8px rgba(36, 87, 255, 0.65);
-  --ring: 0 0 0 4px rgba(36, 87, 255, 0.18);
+  --shadow-xs: 0 1px 2px rgba(21, 25, 30, 0.04);
+  --shadow-sm: 0 2px 8px -2px rgba(21, 25, 30, 0.07), 0 1px 2px rgba(21, 25, 30, 0.04);
+  --shadow-md: 0 12px 28px -12px rgba(21, 25, 30, 0.14), 0 2px 6px -2px rgba(21, 25, 30, 0.05);
+  --shadow-lg: 0 30px 60px -24px rgba(21, 25, 30, 0.24), 0 6px 12px -6px rgba(21, 25, 30, 0.06);
+  --shadow-brand: 0 1px 2px rgba(21, 25, 30, 0.14);
+  --ring: 0 0 0 3px rgba(21, 25, 30, 0.14);
 }
 
 @theme inline {
+  --font-display: var(--font-display), var(--font-inter), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-mono-base), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -84,7 +85,8 @@ body {
 }
 
 h1, h2, h3, h4 {
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -128,9 +130,9 @@ button:disabled {
    -------------------------------------------------------------------------- */
 
 .xz-sidebar {
-  background-color: #0b1e49;
-  color: #cbd5e1;
-  border-right: 1px solid #162d63;
+  background-color: #15191e;
+  color: #9ba1a8;
+  border-right: 1px solid #272c33;
 }
 
 .xz-workspace-box {
@@ -205,8 +207,8 @@ button:disabled {
 }
 
 .xz-btn:hover:not(:disabled) {
-  background-color: var(--primary-press);
-  box-shadow: 0 10px 26px -8px rgba(36, 87, 255, 0.75);
+  background-color: var(--primary-hover);
+  box-shadow: 0 2px 6px rgba(21, 25, 30, 0.16);
 }
 
 .xz-btn:active:not(:disabled) {
@@ -337,8 +339,8 @@ button:disabled {
 /* Marketing backdrop: faint grid fading to transparent */
 .xz-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(16, 24, 40, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 24, 40, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(21, 25, 30, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 25, 30, 0.045) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);

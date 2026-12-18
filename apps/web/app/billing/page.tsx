@@ -234,7 +234,7 @@ export default function BillingPage() {
           <div className="flex flex-wrap items-start justify-between gap-5 p-6">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-xs font-medium uppercase tracking-wider text-[#64748b]">
+                <span className="text-xs font-medium uppercase tracking-wider text-[#60646c]">
                   Current plan
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[#bbf7d0] bg-[#f0fdf4] px-2 py-0.5 text-[11px] font-semibold text-[#15803d]">
@@ -243,19 +243,19 @@ export default function BillingPage() {
                 </span>
               </div>
               <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
-                <h2 className="text-2xl font-bold tracking-tight text-[#0a1033]">
+                <h2 className="text-2xl font-bold tracking-tight text-[#15191e]">
                   SentinelScan {billing.planTier}
                 </h2>
-                <span className="font-mono text-sm font-semibold text-[#2457ff]">
+                <span className="font-mono text-sm font-semibold text-[#d95d39]">
                   ${currentPrice}
-                  <span className="text-xs font-normal text-[#64748b]">
+                  <span className="text-xs font-normal text-[#60646c]">
                     / month ({billing.billingCycle})
                   </span>
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#64748b]">
+              <p className="mt-1 text-xs text-[#60646c]">
                 Next renewal on{" "}
-                <strong className="font-mono text-[#0a1033]">
+                <strong className="font-mono text-[#15191e]">
                   {billing.nextBillingDate}
                 </strong>{" "}
                 · Billed to {billing.cardBrand} ending in {billing.cardLast4}
@@ -272,7 +272,7 @@ export default function BillingPage() {
           </div>
 
           {/* Live Usage & Quotas Strip */}
-          <div className="grid grid-cols-1 divide-y divide-[#e2e8f0] border-t border-[#e2e8f0] bg-[#f8fafc]/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-[#e4e6ec] border-t border-[#e4e6ec] bg-[#f9f9fb]/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {usageRows.map((u) => {
               const pct = Math.min(100, Math.round((u.used / u.limit) * 100));
               return (
@@ -281,19 +281,19 @@ export default function BillingPage() {
                     <span className="font-medium text-[#475569]">
                       {u.label}
                     </span>
-                    <span className="font-mono font-semibold text-[#0a1033] tabular-nums">
+                    <span className="font-mono font-semibold text-[#15191e] tabular-nums">
                       {u.used}{" "}
-                      <span className="font-normal text-[#94a3b8]">
+                      <span className="font-normal text-[#8b8d98]">
                         / {u.limit}
                       </span>
                     </span>
                   </div>
-                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8f0]">
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#e4e6ec]">
                     <div
                       style={{ width: `${pct}%` }}
                       className={cn(
                         "h-full rounded-full transition-all",
-                        pct >= 85 ? "bg-[#dc2626]" : "bg-[#2457ff]"
+                        pct >= 85 ? "bg-[#dc2626]" : "bg-[#d95d39]"
                       )}
                     />
                   </div>
@@ -305,12 +305,12 @@ export default function BillingPage() {
 
         {/* 2. UNIFIED PAYMENT METHOD & BILLING SUMMARY PANEL */}
         <section className="xz-panel overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e6ec] px-6 py-4">
             <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-semibold text-[#0a1033]">
+              <h2 className="text-[14px] font-semibold text-[#15191e]">
                 Payment method &amp; billing details
               </h2>
-              <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b]">
+              <span className="rounded border border-[#e4e6ec] bg-[#f9f9fb] px-1.5 py-0.5 text-[10px] font-medium text-[#60646c]">
                 Default
               </span>
               {savedDetails && (
@@ -325,7 +325,7 @@ export default function BillingPage() {
               onClick={() => setEditingCard(true)}
               className="xz-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
-              <Pencil className="h-3 w-3 text-[#64748b]" />
+              <Pencil className="h-3 w-3 text-[#60646c]" />
               Update card &amp; billing
             </button>
           </div>
@@ -342,36 +342,36 @@ export default function BillingPage() {
             </div>
 
             {/* Right: Clean Read-Only Billing & Tax Summary */}
-            <dl className="grid gap-5 sm:grid-cols-2 lg:col-span-7 lg:border-l lg:border-[#e2e8f0] lg:pl-8">
+            <dl className="grid gap-5 sm:grid-cols-2 lg:col-span-7 lg:border-l lg:border-[#e4e6ec] lg:pl-8">
               <div>
-                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#64748b]">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#60646c]">
                   Company legal name
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-[#0a1033]">
+                <dd className="mt-1 text-sm font-semibold text-[#15191e]">
                   {billing.companyLegalName || "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#64748b]">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#60646c]">
                   Invoice email
                 </dt>
-                <dd className="mt-1 font-mono text-xs font-medium text-[#0a1033]">
+                <dd className="mt-1 font-mono text-xs font-medium text-[#15191e]">
                   {billing.billingEmail || "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#64748b]">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#60646c]">
                   Tax ID / VAT / EIN
                 </dt>
-                <dd className="mt-1 font-mono text-xs font-medium text-[#0a1033]">
+                <dd className="mt-1 font-mono text-xs font-medium text-[#15191e]">
                   {billing.taxId || "Not provided"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#64748b]">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#60646c]">
                   Card on file
                 </dt>
-                <dd className="mt-1 font-mono text-xs font-medium text-[#0a1033]">
+                <dd className="mt-1 font-mono text-xs font-medium text-[#15191e]">
                   {billing.cardBrand} •••• {billing.cardLast4} · Exp{" "}
                   {billing.cardExpiry}
                 </dd>
@@ -382,16 +382,16 @@ export default function BillingPage() {
 
         {/* 3. INVOICES & PAYMENT HISTORY */}
         <section className="xz-panel overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#e2e8f0] px-6 py-4">
+          <div className="flex items-center justify-between border-b border-[#e4e6ec] px-6 py-4">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#0a1033]">
+              <h2 className="text-[14px] font-semibold text-[#15191e]">
                 Invoices &amp; payment history
               </h2>
-              <p className="mt-0.5 text-xs text-[#64748b]">
+              <p className="mt-0.5 text-xs text-[#60646c]">
                 Download receipts for accounting and compliance records.
               </p>
             </div>
-            <span className="font-mono text-xs text-[#64748b]">
+            <span className="font-mono text-xs text-[#60646c]">
               {invoices.length} invoice{invoices.length === 1 ? "" : "s"}
             </span>
           </div>
@@ -399,7 +399,7 @@ export default function BillingPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+                <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                   <th className="px-6 py-3">Invoice</th>
                   <th className="px-4 py-3">Billing period</th>
                   <th className="px-4 py-3">Plan</th>
@@ -409,12 +409,12 @@ export default function BillingPage() {
                   <th className="px-6 py-3 text-right">Receipt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f5f9]">
+              <tbody className="divide-y divide-[#f3f3f7]">
                 {invoices.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-6 py-10 text-center text-xs text-[#64748b]"
+                      className="px-6 py-10 text-center text-xs text-[#60646c]"
                     >
                       No invoices issued yet for this organization.
                     </td>
@@ -423,24 +423,24 @@ export default function BillingPage() {
                   invoices.map((inv) => (
                     <tr
                       key={inv.id}
-                      className="transition-colors hover:bg-[#f8fafc]"
+                      className="transition-colors hover:bg-[#f9f9fb]"
                     >
-                      <td className="px-6 py-3.5 font-mono font-semibold text-[#0a1033]">
+                      <td className="px-6 py-3.5 font-mono font-semibold text-[#15191e]">
                         <span className="inline-flex items-center gap-2">
-                          <FileText className="h-3.5 w-3.5 text-[#94a3b8]" />
+                          <FileText className="h-3.5 w-3.5 text-[#8b8d98]" />
                           {inv.number}
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-[#334155]">
                         {inv.period}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-[#0a1033]">
+                      <td className="px-4 py-3.5 font-medium text-[#15191e]">
                         {inv.planTier}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[#64748b]">
+                      <td className="px-4 py-3.5 font-mono text-[#60646c]">
                         {new Date(inv.issuedAt).toLocaleDateString()}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#0a1033] tabular-nums">
+                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#15191e] tabular-nums">
                         ${inv.amountUsd.toFixed(2)}
                       </td>
                       <td className="px-4 py-3.5">
@@ -471,7 +471,7 @@ export default function BillingPage() {
       {/* UPDATE PAYMENT METHOD MODAL (Live 3D Card + Stripe PCI-Safe Form) */}
       {editingCard && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0a1033]/45 p-4 backdrop-blur-[1px]"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#15191e]/45 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="update-card-title"
@@ -488,15 +488,15 @@ export default function BillingPage() {
             onSubmit={handleSaveCard}
             className="xz-panel relative z-10 w-full max-w-3xl overflow-hidden bg-white"
           >
-            <div className="flex items-center justify-between border-b border-[#e2e8f0] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#e4e6ec] px-6 py-4">
               <div>
                 <h2
                   id="update-card-title"
-                  className="text-sm font-semibold text-[#0a1033]"
+                  className="text-sm font-semibold text-[#15191e]"
                 >
                   Update payment method
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748b]">
+                <p className="mt-0.5 text-xs text-[#60646c]">
                   Changes reflect live on your corporate card preview below.
                 </p>
               </div>
@@ -506,7 +506,7 @@ export default function BillingPage() {
                   setCardNumberInput("");
                   setEditingCard(false);
                 }}
-                className="rounded-md p-1 text-[#64748b] hover:bg-[#f1f5f9]"
+                className="rounded-md p-1 text-[#60646c] hover:bg-[#f3f3f7]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -533,7 +533,7 @@ export default function BillingPage() {
 
               {/* Right: Stripe Tokenized Card + Billing Details Form */}
               <div className="space-y-3.5 md:col-span-6">
-                <div className="rounded-lg border border-[#dde5ff] bg-[#eef2ff] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#1e3a8a]">
+                <div className="rounded-lg border border-[#f2d6cc] bg-[#fcf4f1] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#1e3a8a]">
                   Tokenized directly via <strong>Stripe (PCI-DSS Level 1)</strong>.
                   Full card numbers &amp; CVV are never stored in SentinelScan
                   databases.
@@ -588,7 +588,7 @@ export default function BillingPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 border-t border-[#f1f5f9] pt-3">
+                <div className="grid grid-cols-2 gap-3 border-t border-[#f3f3f7] pt-3">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-[#334155]">
                       Company legal name
@@ -626,7 +626,7 @@ export default function BillingPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-[#e2e8f0] bg-[#f8fafc] px-6 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-[#e4e6ec] bg-[#f9f9fb] px-6 py-3.5">
               <button
                 type="button"
                 onClick={() => {
@@ -648,7 +648,7 @@ export default function BillingPage() {
       {/* CHANGE PLAN MODAL */}
       {planModalOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0a1033]/40 p-4 backdrop-blur-[1px]"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#15191e]/40 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
         >
@@ -658,17 +658,17 @@ export default function BillingPage() {
             aria-hidden="true"
           />
           <div className="xz-panel relative z-10 w-full max-w-3xl bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e6ec] px-6 py-4">
               <div>
-                <h2 className="text-sm font-semibold text-[#0a1033]">
+                <h2 className="text-sm font-semibold text-[#15191e]">
                   Choose subscription plan
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748b]">
+                <p className="mt-0.5 text-xs text-[#60646c]">
                   Switch plans anytime — quotas and seats update immediately.
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <div className="inline-flex rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-0.5 text-xs font-medium">
+                <div className="inline-flex rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] p-0.5 text-xs font-medium">
                   {(["monthly", "annual"] as const).map((cycle) => (
                     <button
                       key={cycle}
@@ -677,8 +677,8 @@ export default function BillingPage() {
                       className={cn(
                         "rounded-md px-3 py-1 capitalize transition-colors",
                         selectedCycle === cycle
-                          ? "bg-white font-semibold text-[#0a1033] shadow-xs"
-                          : "text-[#64748b]"
+                          ? "bg-white font-semibold text-[#15191e] shadow-xs"
+                          : "text-[#60646c]"
                       )}
                     >
                       {cycle === "annual" ? "Annual (-20%)" : "Monthly"}
@@ -688,7 +688,7 @@ export default function BillingPage() {
                 <button
                   type="button"
                   onClick={() => setPlanModalOpen(false)}
-                  className="rounded-md p-1 text-[#64748b] hover:bg-[#f1f5f9]"
+                  className="rounded-md p-1 text-[#60646c] hover:bg-[#f3f3f7]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -709,34 +709,34 @@ export default function BillingPage() {
                     className={cn(
                       "flex flex-col justify-between rounded-xl border p-5",
                       isCurrent
-                        ? "border-[#2457ff] bg-[#eef2ff]/40"
-                        : "border-[#e2e8f0] bg-white"
+                        ? "border-[#d95d39] bg-[#fcf4f1]/40"
+                        : "border-[#e4e6ec] bg-white"
                     )}
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold text-[#0a1033]">
+                        <h3 className="text-sm font-bold text-[#15191e]">
                           {tier}
                         </h3>
                         {isCurrent && (
-                          <span className="rounded bg-[#dde5ff] px-2 py-0.5 text-[10px] font-semibold text-[#2457ff]">
+                          <span className="rounded bg-[#f2d6cc] px-2 py-0.5 text-[10px] font-semibold text-[#d95d39]">
                             Current
                           </span>
                         )}
                       </div>
                       <div className="mt-3 flex items-baseline gap-1">
-                        <span className="font-mono text-2xl font-bold text-[#0a1033]">
+                        <span className="font-mono text-2xl font-bold text-[#15191e]">
                           ${price}
                         </span>
-                        <span className="text-xs text-[#64748b]">/ mo</span>
+                        <span className="text-xs text-[#60646c]">/ mo</span>
                       </div>
-                      <p className="mt-1.5 text-[11.5px] text-[#64748b]">
+                      <p className="mt-1.5 text-[11.5px] text-[#60646c]">
                         {p.summary}
                       </p>
-                      <ul className="mt-4 space-y-2 border-t border-[#e2e8f0] pt-4 text-xs text-[#334155]">
+                      <ul className="mt-4 space-y-2 border-t border-[#e4e6ec] pt-4 text-xs text-[#334155]">
                         {p.features.map((feat) => (
                           <li key={feat} className="flex items-start gap-2">
-                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2457ff]" />
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d95d39]" />
                             <span>{feat}</span>
                           </li>
                         ))}

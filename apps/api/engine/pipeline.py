@@ -18,6 +18,10 @@ from app.security import uid
 from .correlator import correlate_and_deduplicate_findings
 from .cvss import compute_risk_grade, compute_risk_score
 from .modules import ALL_MODULES, ScanContext
+from .modules.ai_auditor import (
+    build_redacted_evidence_bundle,
+    run_ai_full_audit_on_bundle,
+)
 from .modules.api_functional_qa import run_api_functional_qa
 from .modules.api_health import run_api_health_audit
 from .modules.backend_qa_deep import run_backend_qa_deep
@@ -143,7 +147,9 @@ def select_modules_for_profile(
     selected_override: list[str] | None = None,
 ) -> list[str]:
     norm_profile = (profile or "safe").lower()
-    if norm_profile not in ("safe", "standard", "deep"):
+    if norm_profile == "ai_full":
+        norm_profile = "deep"
+    elif norm_profile not in ("safe", "standard", "deep"):
         norm_profile = "safe"
 
     override_set = set(selected_override) if selected_override is not None else None
@@ -333,6 +339,97 @@ async def run_deterministic_scan(scan_id: str) -> None:
             f"Corroborated {len(corroborated_findings)} unique findings ({merged_dups} duplicate signals merged) across {len(ctx.module_runs)} modules, computed posture score {score}/100 ({grade}).",
         )
 
+        # STAGE 5B: OPTIONAL GOOGLE GEMINI WHOLE-SITE AI FULL AUDIT (ai_full profile)
+        ai_audit_result: dict | None = None
+        if (profile or "").lower() == "ai_full":
+            async with AsyncSessionLocal() as db:
+                sc = await db.get(ScanModel, scan_id)
+                if sc:
+                    sc.current_stage = "corroborate"
+                    sc.progress_pct = 90
+                    await db.commit()
+
+            root_headers = (
+                dict(ctx.root_response.headers) if ctx.root_response is not None else {}
+            )
+            evidence_bundle = build_redacted_evidence_bundle(
+                domain=domain,
+                root_url=normalized_url,
+                profile=profile,
+                risk_score=score,
+                risk_grade=grade,
+                tech_stack=ctx.tech_stack,
+                auth_mechanisms=ctx.auth_mechanisms,
+                root_headers=root_headers,
+                assets=[
+                    {
+                        "asset_type": a.asset_type,
+                        "url": a.url,
+                        "method": a.method,
+                        "status_code": a.status_code,
+                        "source": a.source,
+                    }
+                    for a in ctx.discovered_assets
+                ],
+                forms=ctx.discovered_forms,
+                findings=[
+                    {
+                        "id": f.id,
+                        "title": f.title,
+                        "severity": f.severity,
+                        "cvss_score": f.cvss_score,
+                        "category": f.category,
+                        "affected_endpoint": f.affected_url,
+                        "description": f.description,
+                        "remediation": f.remediation_md,
+                        "cwe": f.cwe_id,
+                        "owasp": f.owasp_category,
+                    }
+                    for f in corroborated_findings
+                ],
+                performance_summary={
+                    "metricsCount": len(ctx.performance_metrics),
+                    "avgLatencyMs": (
+                        round(
+                            sum(p.p50_ms for p in ctx.performance_metrics)
+                            / len(ctx.performance_metrics),
+                            1,
+                        )
+                        if ctx.performance_metrics
+                        else 0.0
+                    ),
+                },
+                test_summary={
+                    "total": len(ctx.test_cases),
+                    "passed": sum(1 for tc in ctx.test_cases if tc.status == "passed"),
+                    "failed": sum(1 for tc in ctx.test_cases if tc.status == "failed"),
+                },
+            )
+            vision_images = [
+                p
+                for p in (ctx.desktop_screenshot_path, ctx.mobile_screenshot_path)
+                if p
+            ]
+            ai_audit_result = await run_ai_full_audit_on_bundle(
+                evidence_bundle=evidence_bundle,
+                image_paths=vision_images,
+                emit=emit,
+            )
+            ctx.module_runs.append(
+                {
+                    "moduleId": "ai_full_audit",
+                    "name": "Gemini Whole-Site AI Security & Reliability Auditor",
+                    "category": "framework",
+                    "triggerReason": "Full AI Audit profile enabled",
+                    "status": "completed"
+                    if ai_audit_result.get("status") == "completed"
+                    else "skipped",
+                    "durationMs": int(ai_audit_result.get("durationMs") or 0),
+                    "findingsCount": len(ai_audit_result.get("attackChains") or []),
+                }
+            )
+            duration_sec = max(1, int(time.monotonic() - start_ts))
+
         # STAGE 6: PERSIST FINAL REPORT & TESTING DEPTH METRICS
         tests_passed = sum(1 for tc in ctx.test_cases if tc.status == "passed")
         tests_failed = sum(1 for tc in ctx.test_cases if tc.status == "failed")
@@ -408,6 +505,9 @@ async def run_deterministic_scan(scan_id: str) -> None:
                     ),
                     "avgLatencyMs": avg_latency,
                     "formsDiscovered": len(ctx.discovered_forms),
+                    "evidenceGallery": ctx.evidence_gallery,
+                    "hasVideo": ctx.video_recorded,
+                    **({"aiAudit": ai_audit_result} if ai_audit_result is not None else {}),
                 }
             tgt = await db.get(TargetModel, target_id)
             if tgt:

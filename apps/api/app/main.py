@@ -14,6 +14,10 @@ from pydantic import BaseModel
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from engine.modules.ai_auditor import (
+    build_redacted_evidence_bundle,
+    run_ai_full_audit_on_bundle,
+)
 from engine.pipeline import (
     cancel_running_scan,
     schedule_scan_execution,
@@ -142,9 +146,14 @@ async def _log_audit(
 
 
 # --- Health ---
+@app.get("/")
+async def root_status():
+    return {"status": "ok", "service": settings.app_name, "docs": "/docs"}
+
+
 @app.get("/health")
 async def health():
-    return {"status": "ok", "engine": "deterministic-non-ai", "version": "1.0.0"}
+    return {"status": "ok", "engine": "hybrid-deterministic-ai", "version": "1.0.0"}
 
 
 # --- Auth ---
@@ -698,6 +707,117 @@ async def cancel_scan(
     return {"cancelled": True}
 
 
+@app.post(f"{settings.api_prefix}/scans/{{scan_id}}/ai-audit")
+async def trigger_scan_ai_audit(
+    scan_id: str,
+    user: UserModel = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    sc = await db.get(ScanModel, scan_id)
+    if not sc or (not user.is_super_admin and sc.org_id != user.active_org_id):
+        raise HTTPException(status_code=404, detail="Scan not found")
+    if sc.status != "completed":
+        raise HTTPException(
+            status_code=400,
+            detail="Scan must be completed before running an on-demand AI Full Audit.",
+        )
+
+    assets = (
+        await db.execute(select(DiscoveredAssetModel).where(DiscoveredAssetModel.scan_id == scan_id))
+    ).scalars().all()
+    findings = (
+        await db.execute(select(FindingModel).where(FindingModel.scan_id == scan_id))
+    ).scalars().all()
+    test_cases = (
+        await db.execute(select(TestCaseResultModel).where(TestCaseResultModel.scan_id == scan_id))
+    ).scalars().all()
+    perf = (
+        await db.execute(select(PerformanceMetricModel).where(PerformanceMetricModel.scan_id == scan_id))
+    ).scalars().all()
+
+    summary = dict(sc.summary_stats_json or {})
+    evidence_bundle = build_redacted_evidence_bundle(
+        domain=sc.target_domain,
+        root_url=sc.target_url,
+        profile=sc.profile,
+        risk_score=sc.risk_score,
+        risk_grade=sc.risk_grade,
+        tech_stack=summary.get("techStack") or [],
+        auth_mechanisms=[],
+        root_headers={},
+        assets=[
+            {
+                "asset_type": a.asset_type,
+                "url": a.url,
+                "method": a.method,
+                "status_code": a.status_code,
+                "source": a.source,
+            }
+            for a in assets
+        ],
+        forms=[],
+        findings=[
+            {
+                "id": f.id,
+                "title": f.title,
+                "severity": f.severity,
+                "cvss_score": f.cvss_score,
+                "category": f.category,
+                "affected_endpoint": f.affected_url,
+                "description": f.description,
+                "remediation": f.remediation_md,
+                "cwe": f.cwe_id,
+                "owasp": f.owasp_category,
+            }
+            for f in findings
+        ],
+        performance_summary={
+            "metricsCount": len(perf),
+            "avgLatencyMs": summary.get("avgLatencyMs", 0.0),
+        },
+        test_summary={
+            "total": len(test_cases),
+            "passed": sum(1 for tc in test_cases if tc.status == "passed"),
+            "failed": sum(1 for tc in test_cases if tc.status == "failed"),
+        },
+    )
+
+    screenshots_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "screenshots")
+    safe_id = "".join(c for c in scan_id if c.isalnum() or c in ("_", "-"))
+    vision_images = [
+        p
+        for p in (
+            os.path.join(screenshots_dir, f"{safe_id}_desktop.png"),
+            os.path.join(screenshots_dir, f"{safe_id}_mobile.png"),
+        )
+        if os.path.isfile(p)
+    ]
+    ai_audit_result = await run_ai_full_audit_on_bundle(
+        evidence_bundle=evidence_bundle,
+        image_paths=vision_images,
+    )
+    summary["aiAudit"] = ai_audit_result
+    sc.summary_stats_json = summary
+
+    runs = list(sc.module_runs_json or [])
+    runs = [r for r in runs if r.get("moduleId") != "ai_full_audit"]
+    runs.append(
+        {
+            "moduleId": "ai_full_audit",
+            "name": "Gemini Whole-Site AI Security & Reliability Auditor",
+            "category": "framework",
+            "triggerReason": "On-demand AI Full Audit",
+            "status": "completed" if ai_audit_result.get("status") == "completed" else "skipped",
+            "durationMs": int(ai_audit_result.get("durationMs") or 0),
+            "findingsCount": len(ai_audit_result.get("attackChains") or []),
+        }
+    )
+    sc.module_runs_json = runs
+    await _log_audit(db, user.email, "Owner", sc.org_id, "AI_AUDIT_RUN", f"{sc.target_domain} ({scan_id})")
+    await db.commit()
+    return serialize_scan(sc)
+
+
 @app.get(f"{settings.api_prefix}/scans/{{scan_id}}/events")
 async def get_scan_events(
     scan_id: str,
@@ -815,6 +935,40 @@ async def get_scan_screenshot(
     img_path = os.path.join(screenshots_dir, f"{safe_id}_{vp}.png")
     if not os.path.isfile(img_path):
         raise HTTPException(status_code=404, detail="Screenshot not available for this scan")
+    return FileResponse(img_path, media_type="image/png")
+
+
+@app.get(f"{settings.api_prefix}/scans/{{scan_id}}/video")
+async def get_scan_video(
+    scan_id: str,
+    user: UserModel = Depends(get_current_user),
+):
+    safe_id = "".join(c for c in scan_id if c.isalnum() or c in ("_", "-"))
+    artifacts_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "artifacts")
+    video_path = os.path.join(artifacts_dir, safe_id, "audit-recording.webm")
+    if not os.path.isfile(video_path):
+        raise HTTPException(status_code=404, detail="Audit recording video not available for this scan")
+    return FileResponse(
+        video_path,
+        media_type="video/webm",
+        filename=f"{safe_id}_audit_recording.webm",
+    )
+
+
+@app.get(f"{settings.api_prefix}/scans/{{scan_id}}/evidence/{{filename}}")
+async def get_scan_evidence_image(
+    scan_id: str,
+    filename: str,
+    user: UserModel = Depends(get_current_user),
+):
+    safe_id = "".join(c for c in scan_id if c.isalnum() or c in ("_", "-"))
+    safe_name = os.path.basename(filename)
+    if not safe_name.endswith(".png") or "/" in filename or "\\" in filename or ".." in filename:
+        raise HTTPException(status_code=400, detail="Invalid evidence filename")
+    artifacts_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "artifacts")
+    img_path = os.path.join(artifacts_dir, safe_id, safe_name)
+    if not os.path.isfile(img_path):
+        raise HTTPException(status_code=404, detail="Evidence screenshot not found")
     return FileResponse(img_path, media_type="image/png")
 
 

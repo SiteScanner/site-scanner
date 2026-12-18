@@ -7,7 +7,7 @@ export type FindingStatus =
   | "accepted_risk"
   | "false_positive";
 
-export type ScanProfile = "safe" | "standard" | "deep";
+export type ScanProfile = "safe" | "standard" | "deep" | "ai_full";
 export type ScanStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
 export type RiskGrade = "A" | "B" | "C" | "D" | "F";
 
@@ -61,6 +61,76 @@ export interface SeverityCounts {
   info: number;
 }
 
+export interface AiAttackChain {
+  title: string;
+  severity: "critical" | "high" | "medium" | "low";
+  likelihood: "high" | "medium" | "low";
+  steps: string[];
+  businessImpact: string;
+  relatedFindingIds: string[];
+}
+
+export interface AiComplianceItem {
+  framework: string;
+  control: string;
+  status: "pass" | "at_risk" | "fail";
+  summary: string;
+}
+
+export interface AiLogicInsight {
+  area: string;
+  severity: Severity;
+  observation: string;
+  recommendation: string;
+}
+
+export interface AiFindingPatch {
+  findingId: string;
+  triageConfidence: "confirmed" | "needs_manual_check" | "informational";
+  rootCause: string;
+  stack: string;
+  codePatch: string;
+  verificationStep: string;
+}
+
+export interface AiRoadmapItem {
+  horizon: "24h" | "7d" | "30d";
+  priority: "P0" | "P1" | "P2";
+  title: string;
+  owner: "Backend" | "Frontend" | "DevOps" | "Security";
+  effort: string;
+  impact: string;
+}
+
+export interface EvidenceScreenshot {
+  filename: string;
+  label: string;
+  category: "desktop" | "full_page" | "mobile" | "route" | "issue_proof" | string;
+  url: string;
+  viewport: string;
+  capturedAt: string;
+}
+
+export interface AiAuditReport {
+  status: "completed" | "failed";
+  provider: string;
+  model: string;
+  visionAnalyzed?: boolean;
+  generatedAt: string;
+  durationMs: number;
+  error?: string | null;
+  executiveSummary: string;
+  releaseVerdict: "ship" | "fix_before_ship" | "block_release";
+  businessRiskNarrative: string;
+  topRisks: string[];
+  attackChains: AiAttackChain[];
+  complianceMapping: AiComplianceItem[];
+  deepInsights: AiLogicInsight[];
+  visualAuditNotes?: string[];
+  findingPatches: AiFindingPatch[];
+  remediationRoadmap: AiRoadmapItem[];
+}
+
 export interface ScanSummaryStats {
   subdomains: number;
   liveHosts: number;
@@ -70,6 +140,9 @@ export interface ScanSummaryStats {
   modulesExecuted: number;
   severityCounts: SeverityCounts;
   techStack: string[];
+  evidenceGallery?: EvidenceScreenshot[];
+  hasVideo?: boolean;
+  aiAudit?: AiAuditReport | null;
 }
 
 export interface ModuleRun {
@@ -93,6 +166,7 @@ export interface Scan {
   completedStages: PipelineStageId[];
   progressPct: number;
   summaryStats: ScanSummaryStats;
+  aiAudit?: AiAuditReport | null;
   moduleRuns: ModuleRun[];
   riskScore: number;
   riskGrade: RiskGrade;

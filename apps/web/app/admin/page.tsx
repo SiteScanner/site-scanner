@@ -109,71 +109,71 @@ export default function AdminOverviewPage() {
       breadcrumb="Command Center"
     >
       {/* 4-Column Platform KPI Strip */}
-      <section className="mb-6 grid grid-cols-1 divide-y divide-[#e2e8f0] overflow-hidden rounded-[10px] border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <section className="mb-6 grid grid-cols-1 divide-y divide-[#e4e6ec] overflow-hidden rounded-[10px] border border-[#e4e6ec] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
         <div className="p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#64748b]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
             <span>Platform MRR</span>
             <span className="font-mono text-[11px] font-medium text-[#059669]">
               +20.8% MoM
             </span>
           </div>
-          <div className="mt-2 font-mono text-[26px] font-bold leading-none tracking-tight text-[#0a1033] tabular-nums">
+          <div className="mt-2 font-mono text-[26px] font-bold leading-none tracking-tight text-[#15191e] tabular-nums">
             ${estimatedMrr.toLocaleString()}
           </div>
-          <div className="mt-2 text-[11.5px] text-[#64748b]">
+          <div className="mt-2 text-[11.5px] text-[#60646c]">
             Stripe active subscriptions
           </div>
         </div>
 
-        <div className="border-t border-[#e2e8f0] p-5 sm:border-l sm:border-t-0 lg:border-l-0">
-          <div className="flex items-center justify-between text-xs font-medium text-[#64748b]">
+        <div className="border-t border-[#e4e6ec] p-5 sm:border-l sm:border-t-0 lg:border-l-0">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
             <span>Active organizations</span>
-            <span className="font-mono text-[11px] text-[#2457ff]">
+            <span className="font-mono text-[11px] text-[#d95d39]">
               {members.length} users
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="font-mono text-[26px] font-bold leading-none tracking-tight text-[#0a1033] tabular-nums">
+            <span className="font-mono text-[26px] font-bold leading-none tracking-tight text-[#15191e] tabular-nums">
               {activeOrgs}
             </span>
-            <span className="text-xs text-[#94a3b8]">/ {orgs.length} total</span>
+            <span className="text-xs text-[#8b8d98]">/ {orgs.length} total</span>
           </div>
-          <div className="mt-2 text-[11.5px] text-[#64748b]">
+          <div className="mt-2 text-[11.5px] text-[#60646c]">
             Multi-tenant isolated workspaces
           </div>
         </div>
 
-        <div className="border-t border-[#e2e8f0] p-5 lg:border-t-0">
-          <div className="flex items-center justify-between text-xs font-medium text-[#64748b]">
+        <div className="border-t border-[#e4e6ec] p-5 lg:border-t-0">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
             <span>Global scan fleet</span>
-            <span className="font-mono text-[11px] font-medium text-[#2457ff]">
+            <span className="font-mono text-[11px] font-medium text-[#d95d39]">
               {runningScans} running
             </span>
           </div>
-          <div className="mt-2 font-mono text-[26px] font-bold leading-none tracking-tight text-[#0a1033] tabular-nums">
+          <div className="mt-2 font-mono text-[26px] font-bold leading-none tracking-tight text-[#15191e] tabular-nums">
             {scans.length}
           </div>
-          <div className="mt-2 text-[11.5px] text-[#64748b]">
+          <div className="mt-2 text-[11.5px] text-[#60646c]">
             Redis/ARQ queue healthy (0 stuck)
           </div>
         </div>
 
-        <div className="border-t border-[#e2e8f0] p-5 sm:border-l lg:border-l-0 lg:border-t-0">
-          <div className="flex items-center justify-between text-xs font-medium text-[#64748b]">
+        <div className="border-t border-[#e4e6ec] p-5 sm:border-l lg:border-l-0 lg:border-t-0">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
             <span>Scanner modules</span>
             <span className="font-mono text-[11px] font-medium text-[#059669]">
               All healthy
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="font-mono text-[26px] font-bold leading-none tracking-tight text-[#0a1033] tabular-nums">
+            <span className="font-mono text-[26px] font-bold leading-none tracking-tight text-[#15191e] tabular-nums">
               {enabledModules}
             </span>
-            <span className="text-xs text-[#94a3b8]">
+            <span className="text-xs text-[#8b8d98]">
               / {modules.length} enabled
             </span>
           </div>
-          <div className="mt-2 text-[11.5px] text-[#64748b]">
+          <div className="mt-2 text-[11.5px] text-[#60646c]">
             Deterministic engine · 0 LLM calls
           </div>
         </div>
@@ -182,18 +182,18 @@ export default function AdminOverviewPage() {
       {/* Revenue & Scan Throughput Chart + Worker Infrastructure */}
       <section className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-12">
         <div className="xz-panel flex flex-col xl:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#e2e8f0] px-5 py-3.5">
+          <div className="flex items-center justify-between border-b border-[#e4e6ec] px-5 py-3.5">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#0a1033]">
+              <h2 className="text-[14px] font-semibold text-[#15191e]">
                 Platform MRR &amp; scan volume
               </h2>
-              <p className="text-xs text-[#64748b]">
+              <p className="text-xs text-[#60646c]">
                 6-month subscription revenue (USD) vs. executed scans
               </p>
             </div>
             <Link
               href="/admin/organizations"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#2457ff] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#d95d39] hover:underline"
             >
               View tenants
               <ArrowRight className="h-3.5 w-3.5" />
@@ -207,12 +207,12 @@ export default function AdminOverviewPage() {
               >
                 <defs>
                   <linearGradient id="mrrFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2457ff" stopOpacity={0.16} />
-                    <stop offset="95%" stopColor="#2457ff" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#d95d39" stopOpacity={0.16} />
+                    <stop offset="95%" stopColor="#d95d39" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
-                  stroke="#f1f5f9"
+                  stroke="#f3f3f7"
                   strokeDasharray="3 3"
                   vertical={false}
                 />
@@ -220,17 +220,17 @@ export default function AdminOverviewPage() {
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 11 }}
+                  tick={{ fill: "#60646c", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#94a3b8", fontSize: 11 }}
+                  tick={{ fill: "#8b8d98", fontSize: 11 }}
                 />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "#ffffff",
-                    border: "1px solid #e2e8f0",
+                    border: "1px solid #e4e6ec",
                     borderRadius: "8px",
                     fontSize: "12px",
                   }}
@@ -239,7 +239,7 @@ export default function AdminOverviewPage() {
                   type="monotone"
                   dataKey="mrr"
                   name="MRR ($)"
-                  stroke="#2457ff"
+                  stroke="#d95d39"
                   strokeWidth={2}
                   fill="url(#mrrFill)"
                 />
@@ -249,12 +249,12 @@ export default function AdminOverviewPage() {
         </div>
 
         <div className="xz-panel overflow-hidden xl:col-span-5">
-          <div className="flex items-center justify-between border-b border-[#e2e8f0] px-5 py-3.5">
+          <div className="flex items-center justify-between border-b border-[#e4e6ec] px-5 py-3.5">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#0a1033]">
+              <h2 className="text-[14px] font-semibold text-[#15191e]">
                 Worker nodes &amp; OOB fleet
               </h2>
-              <p className="text-xs text-[#64748b]">
+              <p className="text-xs text-[#60646c]">
                 Isolated Docker scanner runners &amp; Interactsh listener
               </p>
             </div>
@@ -262,23 +262,23 @@ export default function AdminOverviewPage() {
               ● 3 / 3 Online
             </span>
           </div>
-          <div className="divide-y divide-[#f1f5f9]">
+          <div className="divide-y divide-[#f3f3f7]">
             {WORKER_NODES.map((w) => (
               <div
                 key={w.node}
                 className="flex items-center justify-between gap-4 px-5 py-3.5 text-xs"
               >
                 <div>
-                  <div className="font-mono font-semibold text-[#0a1033]">
+                  <div className="font-mono font-semibold text-[#15191e]">
                     {w.node}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#64748b]">
+                  <div className="mt-0.5 text-[11px] text-[#60646c]">
                     {w.region} · Slots: {w.concurrency}
                   </div>
                 </div>
                 <div className="text-right font-mono text-[11px]">
                   <div className="font-semibold text-[#059669]">{w.status}</div>
-                  <div className="mt-0.5 text-[#64748b]">
+                  <div className="mt-0.5 text-[#60646c]">
                     CPU {w.cpu} · {w.ram}
                   </div>
                 </div>
@@ -290,22 +290,22 @@ export default function AdminOverviewPage() {
 
       {/* Recent Global Audit Activity */}
       <section className="xz-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#e2e8f0] px-5 py-3.5">
-          <h2 className="text-[14px] font-semibold text-[#0a1033]">
+        <div className="flex items-center justify-between border-b border-[#e4e6ec] px-5 py-3.5">
+          <h2 className="text-[14px] font-semibold text-[#15191e]">
             Recent platform audit events
           </h2>
           <Link
             href="/admin/audit-logs"
-            className="text-xs font-medium text-[#2457ff] hover:underline"
+            className="text-xs font-medium text-[#d95d39] hover:underline"
           >
             Full audit log →
           </Link>
         </div>
-        <div className="divide-y divide-[#f1f5f9] text-xs">
+        <div className="divide-y divide-[#f3f3f7] text-xs">
           {logs.slice(0, 5).map((entry) => (
             <div
               key={entry.id}
-              className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 hover:bg-[#f8fafc]"
+              className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 hover:bg-[#f9f9fb]"
             >
               <div className="flex items-center gap-3">
                 <span
@@ -315,21 +315,21 @@ export default function AdminOverviewPage() {
                       ? "bg-[#dc2626]"
                       : entry.severity === "warning"
                         ? "bg-[#d97706]"
-                        : "bg-[#3b6bff]"
+                        : "bg-[#e27252]"
                   )}
                 />
                 <div>
-                  <span className="font-mono font-semibold text-[#0a1033]">
+                  <span className="font-mono font-semibold text-[#15191e]">
                     {entry.action}
                   </span>{" "}
                   <span className="text-[#475569]">— {entry.target}</span>
-                  <div className="mt-0.5 font-mono text-[11px] text-[#64748b]">
+                  <div className="mt-0.5 font-mono text-[11px] text-[#60646c]">
                     {entry.actorEmail} ({entry.actorRole}) · {entry.orgName} ·{" "}
                     {entry.ipAddress}
                   </div>
                 </div>
               </div>
-              <span className="font-mono text-[11px] text-[#64748b]">
+              <span className="font-mono text-[11px] text-[#60646c]">
                 {formatRelativeTime(entry.timestamp)}
               </span>
             </div>

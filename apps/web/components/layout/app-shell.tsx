@@ -52,13 +52,13 @@ export function SentinelBrand({
     <span
       className={cn(
         "inline-flex items-center gap-2.5 text-[17px] font-bold leading-none tracking-[-0.03em]",
-        light ? "text-white" : "text-[#0a1033]"
+        light ? "text-white" : "text-[#15191e]"
       )}
     >
       <span
         className={cn(
-          "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] shadow-[0_6px_14px_-6px_rgba(36,87,255,0.8)]",
-          light ? "bg-[#3b6bff]" : "bg-[#2457ff]"
+          "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] shadow-xs",
+          light ? "bg-[#d95d39]" : "bg-[#d95d39]"
         )}
       >
         <svg
@@ -75,9 +75,9 @@ export function SentinelBrand({
           />
           <path
             d="M14 7.75L18.5 13.25L14 18.75L9.5 13.25L14 7.75Z"
-            fill="#a5b8ff"
+            fill="#e8a894"
             fillOpacity="0.28"
-            stroke="#dde5ff"
+            stroke="#f2d6cc"
             strokeWidth="1.4"
             strokeLinejoin="round"
           />
@@ -87,7 +87,7 @@ export function SentinelBrand({
       {!compact && (
         <span className="leading-none">
           Sentinel
-          <span className={light ? "text-[#a5b8ff]" : "text-[#3b6bff]"}>
+          <span className={light ? "text-[#e8a894]" : "text-[#e27252]"}>
             Scan
           </span>
         </span>
@@ -256,14 +256,14 @@ export function AppShell({
       {/* Crisp Architectural Light Sidebar */}
       <aside
         className={cn(
-          "no-print fixed bottom-0 left-0 top-0 z-40 hidden flex-col border-r border-[#e2e8f0] bg-white transition-[width] duration-200 lg:flex",
+          "no-print fixed bottom-0 left-0 top-0 z-40 hidden flex-col border-r border-[#e4e6ec] bg-white transition-[width] duration-200 lg:flex",
           sidebarCollapsed ? "w-[68px]" : "w-[232px]"
         )}
       >
         {/* Top Brand Row aligned with 60px Topbar */}
         <div
           className={cn(
-            "flex h-[60px] shrink-0 items-center border-b border-[#e2e8f0]",
+            "flex h-[60px] shrink-0 items-center border-b border-[#e4e6ec]",
             sidebarCollapsed ? "justify-center px-2" : "justify-between px-4"
           )}
         >
@@ -275,7 +275,7 @@ export function AppShell({
               type="button"
               onClick={() => setSidebarCollapsed(true)}
               title="Collapse sidebar"
-              className="rounded-md p-1 text-[#94a3b8] transition hover:bg-[#f1f5f9] hover:text-[#475569]"
+              className="rounded-md p-1 text-[#8b8d98] transition hover:bg-[#f3f3f7] hover:text-[#475569]"
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
@@ -284,26 +284,26 @@ export function AppShell({
 
         {/* Multi-Tenant Organization Switcher */}
         {!sidebarCollapsed && (
-          <div ref={orgMenuRef} className="relative border-b border-[#f1f5f9] px-3 py-3">
+          <div ref={orgMenuRef} className="relative border-b border-[#f3f3f7] px-3 py-3">
             <button
               type="button"
               onClick={() => setOrgMenuOpen((v) => !v)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-2 text-left transition hover:border-[#cbd5e1] hover:bg-white"
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] px-2.5 py-2 text-left transition hover:border-[#d1d5df] hover:bg-white"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0a1033] text-[10px] font-bold text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#15191e] text-[10px] font-bold text-white">
                   {(activeOrg?.name ?? "WS").slice(0, 2).toUpperCase()}
                 </span>
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-[#0a1033]">
+                  <div className="truncate text-xs font-semibold text-[#15191e]">
                     {activeOrg?.name ?? "Workspace"}
                   </div>
-                  <div className="truncate text-[10px] text-[#64748b]">
+                  <div className="truncate text-[10px] text-[#60646c]">
                     {activeOrg?.planTier ?? "Pro"} · Organization
                   </div>
                 </div>
               </div>
-              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#94a3b8]" />
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#8b8d98]" />
             </button>
 
             <AnimatePresence>
@@ -313,9 +313,9 @@ export function AppShell({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.98 }}
                   transition={{ duration: 0.14 }}
-                  className="absolute left-3 right-3 top-[58px] z-50 overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)]"
+                  className="absolute left-3 right-3 top-[58px] z-50 overflow-hidden rounded-xl border border-[#e4e6ec] bg-white shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)]"
                 >
-                  <div className="border-b border-[#f1f5f9] px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#94a3b8]">
+                  <div className="border-b border-[#f3f3f7] px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#8b8d98]">
                     Switch organization
                   </div>
                   <div className="max-h-48 overflow-y-auto p-1">
@@ -332,8 +332,8 @@ export function AppShell({
                           className={cn(
                             "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition",
                             isCurrent
-                              ? "bg-[#eef2ff] font-semibold text-[#2457ff]"
-                              : "text-[#334155] hover:bg-[#f8fafc]"
+                              ? "bg-[#fcf4f1] font-semibold text-[#d95d39]"
+                              : "text-[#334155] hover:bg-[#f9f9fb]"
                           )}
                         >
                           <span className="flex min-w-0 items-center gap-2">
@@ -346,7 +346,7 @@ export function AppShell({
                     })}
                   </div>
 
-                  <div className="border-t border-[#f1f5f9] p-1.5">
+                  <div className="border-t border-[#f3f3f7] p-1.5">
                     {creatingOrg ? (
                       <form onSubmit={handleCreateOrg} className="space-y-1.5 p-1">
                         <input
@@ -377,7 +377,7 @@ export function AppShell({
                       <button
                         type="button"
                         onClick={() => setCreatingOrg(true)}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#2457ff] transition hover:bg-[#eef2ff]"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#d95d39] transition hover:bg-[#fcf4f1]"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         New organization
@@ -393,7 +393,7 @@ export function AppShell({
         {/* Navigation Links */}
         <div className="flex-1 overflow-y-auto px-3 py-4">
           {!sidebarCollapsed && (
-            <div className="mb-2 px-2.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#94a3b8]">
+            <div className="mb-2 px-2.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#8b8d98]">
               Platform
             </div>
           )}
@@ -417,21 +417,21 @@ export function AppShell({
                     "relative z-10 flex items-center rounded-xl py-2.5 text-[13.5px] transition-colors",
                     sidebarCollapsed ? "justify-center px-2" : "gap-2.5 px-2.5",
                     active
-                      ? "font-semibold text-[#2457ff]"
-                      : "font-medium text-[#475569] hover:bg-[#f8fafc] hover:text-[#0a1033]"
+                      ? "font-semibold text-[#d95d39]"
+                      : "font-medium text-[#475569] hover:bg-[#f9f9fb] hover:text-[#15191e]"
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId="appShellActiveNav"
                       transition={NAV_SPRING}
-                      className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-[#eef2ff] to-[#f3efff] ring-1 ring-[#dde5ff]"
+                      className="absolute inset-0 -z-10 rounded-xl bg-[#fcf4f1] ring-1 ring-[#f2d6cc]"
                     />
                   )}
                   <Icon
                     className={cn(
                       "h-4 w-4 shrink-0",
-                      active ? "text-[#2457ff]" : "text-[#64748b]"
+                      active ? "text-[#d95d39]" : "text-[#60646c]"
                     )}
                   />
                   {!sidebarCollapsed && (
@@ -442,8 +442,8 @@ export function AppShell({
                           className={cn(
                             "ml-auto rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-semibold",
                             active
-                              ? "bg-[#dde5ff] text-[#2457ff]"
-                              : "bg-[#f1f5f9] text-[#64748b]"
+                              ? "bg-[#f2d6cc] text-[#d95d39]"
+                              : "bg-[#f3f3f7] text-[#60646c]"
                           )}
                         >
                           {item.count}
@@ -457,12 +457,12 @@ export function AppShell({
           </nav>
 
           {sidebarCollapsed && (
-            <div className="mt-4 flex justify-center border-t border-[#f1f5f9] pt-4">
+            <div className="mt-4 flex justify-center border-t border-[#f3f3f7] pt-4">
               <button
                 type="button"
                 onClick={() => setSidebarCollapsed(false)}
                 title="Expand sidebar"
-                className="rounded-md p-1.5 text-[#94a3b8] transition hover:bg-[#f1f5f9] hover:text-[#475569]"
+                className="rounded-md p-1.5 text-[#8b8d98] transition hover:bg-[#f3f3f7] hover:text-[#475569]"
               >
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
@@ -479,7 +479,7 @@ export function AppShell({
         )}
       >
         {/* Mobile Bar */}
-        <div className="no-print flex items-center justify-between border-b border-[#e2e8f0] bg-white px-4 py-3 lg:hidden">
+        <div className="no-print flex items-center justify-between border-b border-[#e4e6ec] bg-white px-4 py-3 lg:hidden">
           <Link href="/dashboard">
             <SentinelBrand />
           </Link>
@@ -512,15 +512,15 @@ export function AppShell({
 
         {/* Crisp 60px Topbar with Search, New Scan, and User Profile Dropdown */}
         <header className="no-print xz-topbar sticky top-0 z-30 flex h-[60px] items-center justify-between gap-4 px-6 lg:px-8">
-          <div className="flex items-center gap-1.5 text-xs text-[#64748b]">
+          <div className="flex items-center gap-1.5 text-xs text-[#60646c]">
             <Link
               href="/dashboard"
-              className="font-medium text-[#475569] transition hover:text-[#0a1033]"
+              className="font-medium text-[#475569] transition hover:text-[#15191e]"
             >
               {activeOrg?.name ?? APP_CONFIG.name}
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-[#cbd5e1]" />
-            <span className="font-semibold text-[#0a1033]">
+            <ChevronRight className="h-3.5 w-3.5 text-[#d1d5df]" />
+            <span className="font-semibold text-[#15191e]">
               {breadcrumb || title || "Overview"}
             </span>
           </div>
@@ -528,18 +528,18 @@ export function AppShell({
           <div className="flex items-center gap-2.5">
             <form
               onSubmit={handleGlobalSearch}
-              className="hidden items-center gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-1.5 text-xs text-[#64748b] transition focus-within:border-[#3b6bff] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#3b6bff]/15 sm:flex"
+              className="hidden items-center gap-2 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] px-2.5 py-1.5 text-xs text-[#60646c] transition focus-within:border-[#e27252] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#e27252]/15 sm:flex"
             >
-              <Search className="h-3.5 w-3.5 text-[#94a3b8]" />
+              <Search className="h-3.5 w-3.5 text-[#8b8d98]" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search findings..."
-                className="w-[180px] bg-transparent text-xs text-[#0a1033] placeholder:text-[#94a3b8] outline-none"
+                className="w-[180px] bg-transparent text-xs text-[#15191e] placeholder:text-[#8b8d98] outline-none"
               />
-              <kbd className="rounded border border-[#e2e8f0] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#64748b]">
+              <kbd className="rounded border border-[#e4e6ec] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#60646c]">
                 ⌘K
               </kbd>
             </form>
@@ -552,7 +552,7 @@ export function AppShell({
               New scan
             </Link>
 
-            <div className="mx-0.5 hidden h-5 w-px bg-[#e2e8f0] sm:block" />
+            <div className="mx-0.5 hidden h-5 w-px bg-[#e4e6ec] sm:block" />
 
             {/* Topbar User Profile Icon & Dropdown Menu */}
             <div ref={userMenuRef} className="relative">
@@ -564,16 +564,16 @@ export function AppShell({
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-1.5 py-1 transition",
                   userMenuOpen
-                    ? "border-[#cbd5e1] bg-[#f8fafc]"
-                    : "border-transparent hover:border-[#e2e8f0] hover:bg-[#f8fafc]"
+                    ? "border-[#d1d5df] bg-[#f9f9fb]"
+                    : "border-transparent hover:border-[#e4e6ec] hover:bg-[#f9f9fb]"
                 )}
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0a1033] text-[11px] font-bold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#15191e] text-[11px] font-bold text-white">
                   {userInitials}
                 </span>
                 <ChevronDown
                   className={cn(
-                    "hidden h-3.5 w-3.5 text-[#64748b] transition-transform duration-150 sm:block",
+                    "hidden h-3.5 w-3.5 text-[#60646c] transition-transform duration-150 sm:block",
                     userMenuOpen && "rotate-180"
                   )}
                 />
@@ -587,23 +587,23 @@ export function AppShell({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute right-0 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-[0_12px_32px_-8px_rgba(15,23,42,0.14)]"
+                    className="absolute right-0 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-[#e4e6ec] bg-white shadow-[0_12px_32px_-8px_rgba(15,23,42,0.14)]"
                   >
-                    <div className="border-b border-[#f1f5f9] px-4 py-3">
+                    <div className="border-b border-[#f3f3f7] px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0a1033] text-xs font-bold text-white">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#15191e] text-xs font-bold text-white">
                           {userInitials}
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-[#0a1033]">
+                          <div className="truncate text-xs font-semibold text-[#15191e]">
                             {user?.name ?? "Account"}
                           </div>
-                          <div className="truncate text-[11px] text-[#64748b]">
+                          <div className="truncate text-[11px] text-[#60646c]">
                             {user?.email ?? ""}
                           </div>
                         </div>
                       </div>
-                      <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#f8fafc] px-2 py-0.5 text-[10.5px] font-medium text-[#475569] ring-1 ring-[#e2e8f0]">
+                      <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#f9f9fb] px-2 py-0.5 text-[10.5px] font-medium text-[#475569] ring-1 ring-[#e4e6ec]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
                         {activeOrg?.name ?? "Workspace"} · Owner
                       </div>
@@ -614,45 +614,45 @@ export function AppShell({
                         href="/profile"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f8fafc] hover:text-[#0a1033]"
+                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f9f9fb] hover:text-[#15191e]"
                       >
-                        <User className="h-3.5 w-3.5 text-[#64748b]" />
+                        <User className="h-3.5 w-3.5 text-[#60646c]" />
                         Profile &amp; account
                       </Link>
                       <Link
                         href="/settings"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f8fafc] hover:text-[#0a1033]"
+                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f9f9fb] hover:text-[#15191e]"
                       >
-                        <Settings className="h-3.5 w-3.5 text-[#64748b]" />
+                        <Settings className="h-3.5 w-3.5 text-[#60646c]" />
                         Workspace settings
                       </Link>
                       <Link
                         href="/team"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f8fafc] hover:text-[#0a1033]"
+                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f9f9fb] hover:text-[#15191e]"
                       >
-                        <Users className="h-3.5 w-3.5 text-[#64748b]" />
+                        <Users className="h-3.5 w-3.5 text-[#60646c]" />
                         Team &amp; roles
                       </Link>
                       <Link
                         href="/billing"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f8fafc] hover:text-[#0a1033]"
+                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f9f9fb] hover:text-[#15191e]"
                       >
-                        <CreditCard className="h-3.5 w-3.5 text-[#64748b]" />
+                        <CreditCard className="h-3.5 w-3.5 text-[#60646c]" />
                         Billing &amp; invoices
                       </Link>
                       <Link
                         href="/targets"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f8fafc] hover:text-[#0a1033]"
+                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f9f9fb] hover:text-[#15191e]"
                       >
-                        <Shield className="h-3.5 w-3.5 text-[#64748b]" />
+                        <Shield className="h-3.5 w-3.5 text-[#60646c]" />
                         Authorized domains
                       </Link>
 
@@ -664,20 +664,20 @@ export function AppShell({
                             mockStore.resetDemoData();
                             setUserMenuOpen(false);
                           }}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#334155] transition hover:bg-[#f8fafc] hover:text-[#0a1033]"
+                          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#334155] transition hover:bg-[#f9f9fb] hover:text-[#15191e]"
                         >
-                          <RotateCcw className="h-3.5 w-3.5 text-[#64748b]" />
+                          <RotateCcw className="h-3.5 w-3.5 text-[#60646c]" />
                           Reset sandbox data
                         </button>
                       )}
                     </div>
 
-                    <div className="border-t border-[#f1f5f9] p-1.5">
+                    <div className="border-t border-[#f3f3f7] p-1.5">
                       <Link
                         href="/admin"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="mb-1 flex items-center gap-2.5 rounded-lg bg-[#eef2ff] px-2.5 py-2 text-xs font-semibold text-[#3730a3] transition hover:bg-[#e0e7ff]"
+                        className="mb-1 flex items-center gap-2.5 rounded-lg bg-[#fcf4f1] px-2.5 py-2 text-xs font-semibold text-[#3730a3] transition hover:bg-[#e0e7ff]"
                       >
                         <Shield className="h-3.5 w-3.5" />
                         Platform Super Admin

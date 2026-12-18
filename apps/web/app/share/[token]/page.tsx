@@ -46,14 +46,14 @@ export default function PublicSharePage() {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] text-[#0a1033]">
+    <div className="min-h-screen bg-[#f9f9fb] text-[#15191e]">
       <header className="no-print xz-topbar sticky top-0 z-30">
         <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-3">
             <Link href="/">
               <SentinelBrand />
             </Link>
-            <span className="hidden items-center gap-1 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-medium text-[#64748b] sm:inline-flex">
+            <span className="hidden items-center gap-1 rounded-md border border-[#e4e6ec] bg-[#f9f9fb] px-2 py-0.5 text-[11px] font-medium text-[#60646c] sm:inline-flex">
               <Lock className="h-3 w-3" />
               Read-only client snapshot
             </span>
@@ -79,17 +79,17 @@ export default function PublicSharePage() {
 
       <main className="mx-auto max-w-6xl px-6 py-8">
         {data === undefined && (
-          <div className="xz-panel p-8 text-xs text-[#64748b]">
+          <div className="xz-panel p-8 text-xs text-[#60646c]">
             Loading shared security report...
           </div>
         )}
 
         {data === null && (
           <div className="xz-panel space-y-3 p-8 text-center">
-            <h1 className="text-base font-semibold text-[#0a1033]">
+            <h1 className="text-base font-semibold text-[#15191e]">
               Shared report unavailable
             </h1>
-            <p className="text-xs text-[#64748b]">
+            <p className="text-xs text-[#60646c]">
               This share link has expired, been revoked, or does not exist.
             </p>
             <div className="pt-2">

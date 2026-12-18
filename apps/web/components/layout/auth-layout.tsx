@@ -74,8 +74,8 @@ export function AuthLayout({
       <aside className="relative hidden overflow-hidden lg:block">
         {/* gradient mesh, same family as the landing hero */}
         <div aria-hidden="true" className="absolute inset-0 bg-[#f4f5ff]" />
-        <div aria-hidden="true" className="absolute -left-24 -top-24 h-[480px] w-[480px] rounded-full bg-[#2457ff]/25 blur-[110px]" />
-        <div aria-hidden="true" className="absolute -right-24 top-10 h-[440px] w-[440px] rounded-full bg-[#7c5cff]/25 blur-[110px]" />
+        <div aria-hidden="true" className="absolute -left-24 -top-24 h-[480px] w-[480px] rounded-full bg-[#d95d39]/25 blur-[110px]" />
+        <div aria-hidden="true" className="absolute -right-24 top-10 h-[440px] w-[440px] rounded-full bg-[#2c323b]/25 blur-[110px]" />
         <div aria-hidden="true" className="absolute bottom-[-80px] left-[30%] h-[360px] w-[360px] rounded-full bg-[#f43f5e]/15 blur-[110px]" />
 
         <div className="relative flex h-full flex-col justify-center px-12 py-14 xl:px-20">
@@ -85,11 +85,11 @@ export function AuthLayout({
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute left-0 top-[14%] rounded-2xl bg-white px-4 py-3 shadow-[0_14px_40px_-14px_rgba(36,87,255,0.45)] ring-1 ring-black/5"
+              className="absolute left-0 top-[14%] rounded-2xl bg-white px-4 py-3 shadow-[0_14px_40px_-14px_rgba(21,25,30,0.45)] ring-1 ring-black/5"
             >
-              <p className="text-[12px] font-medium text-[#545f75]">Attack surface</p>
-              <p className="text-[22px] font-extrabold tracking-tight text-[#0a1033]">
-                42 <span className="text-[14px] font-semibold text-[#545f75]">hosts</span>
+              <p className="text-[12px] font-medium text-[#60646c]">Attack surface</p>
+              <p className="text-[22px] font-extrabold tracking-tight text-[#15191e]">
+                42 <span className="text-[14px] font-semibold text-[#60646c]">hosts</span>
               </p>
             </motion.div>
 
@@ -103,20 +103,20 @@ export function AuthLayout({
               </span>
               <div>
                 <p className="text-[12px] font-semibold text-[#f43f5e]">Critical · verified</p>
-                <p className="text-[14px] font-bold text-[#0a1033]">SQL injection in /orders</p>
+                <p className="text-[14px] font-bold text-[#15191e]">SQL injection in /orders</p>
               </div>
             </motion.div>
           </div>
 
           <div className="mx-auto mt-6 w-full max-w-[460px]">
-            <h2 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[#0a1033]">
+            <h2 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[#15191e]">
               Vulnerability scanning you can{" "}
-              <span className="text-[#2457ff]">actually trust.</span>
+              <span className="text-[#d95d39]">actually trust.</span>
             </h2>
             <ul className="mt-6 space-y-3">
               {POINTS.map((p) => (
                 <li key={p} className="flex items-center gap-3 text-[15px] font-medium text-[#1f2740]">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2457ff] text-white shadow-[0_6px_14px_-6px_rgba(36,87,255,0.8)]">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#d95d39] text-white shadow-[0_6px_14px_-6px_rgba(21,25,30,0.8)]">
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
                   {p}

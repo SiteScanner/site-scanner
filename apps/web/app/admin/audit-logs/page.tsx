@@ -49,7 +49,7 @@ export default function AdminAuditLogsPage() {
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b8d98]" />
           <input
             type="text"
             placeholder="Search actor, action, org, target, or IP..."
@@ -79,7 +79,7 @@ export default function AdminAuditLogsPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+              <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                 <th className="px-5 py-3">Timestamp</th>
                 <th className="px-4 py-3">Action</th>
                 <th className="px-4 py-3">Actor</th>
@@ -88,10 +88,10 @@ export default function AdminAuditLogsPage() {
                 <th className="px-5 py-3 text-right">IP Address</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f5f9]">
+            <tbody className="divide-y divide-[#f3f3f7]">
               {filtered.map((entry) => (
-                <tr key={entry.id} className="hover:bg-[#f8fafc]">
-                  <td className="px-5 py-3 font-mono text-[11px] text-[#64748b]">
+                <tr key={entry.id} className="hover:bg-[#f9f9fb]">
+                  <td className="px-5 py-3 font-mono text-[11px] text-[#60646c]">
                     {new Date(entry.timestamp).toLocaleString()}
                   </td>
                   <td className="px-4 py-3">
@@ -102,17 +102,17 @@ export default function AdminAuditLogsPage() {
                           ? "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]"
                           : entry.severity === "warning"
                             ? "border-[#fde68a] bg-[#fffbeb] text-[#b45309]"
-                            : "border-[#dde5ff] bg-[#eef2ff] text-[#2457ff]"
+                            : "border-[#f2d6cc] bg-[#fcf4f1] text-[#d95d39]"
                       )}
                     >
                       {entry.action}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-[#0a1033]">
+                    <div className="font-medium text-[#15191e]">
                       {entry.actorEmail}
                     </div>
-                    <div className="text-[10.5px] text-[#64748b]">
+                    <div className="text-[10.5px] text-[#60646c]">
                       {entry.actorRole}
                     </div>
                   </td>
@@ -120,7 +120,7 @@ export default function AdminAuditLogsPage() {
                   <td className="max-w-xs truncate px-4 py-3 font-mono text-[11px] text-[#475569]">
                     {entry.target}
                   </td>
-                  <td className="px-5 py-3 text-right font-mono text-[11px] text-[#64748b]">
+                  <td className="px-5 py-3 text-right font-mono text-[11px] text-[#60646c]">
                     {entry.ipAddress}
                   </td>
                 </tr>

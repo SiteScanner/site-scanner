@@ -9,3 +9,6 @@ __pycache__/
 *.db
 *.tsbuildinfo
 apps/api/screenshots/
+.neon
+
+apps/api/artifacts/

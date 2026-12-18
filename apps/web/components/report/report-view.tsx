@@ -20,6 +20,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { AiAuditPanel } from "./ai-audit-panel";
+import { EvidenceMediaSection } from "./evidence-media-section";
 import { FindingDrawer } from "./finding-drawer";
 import { ShareReportModal } from "./share-modal";
 import { apiClient } from "@/lib/api-client";
@@ -71,15 +73,15 @@ const SEVERITY_META: Record<
   },
   low: {
     label: "Low",
-    pill: "bg-[#eef2ff] text-[#2457ff] border-[#c7d4ff]",
-    border: "border-l-[#3b6bff]",
-    dot: "bg-[#3b6bff]",
+    pill: "bg-[#fcf4f1] text-[#d95d39] border-[#ecc5b8]",
+    border: "border-l-[#e27252]",
+    dot: "bg-[#e27252]",
   },
   info: {
     label: "Informational",
-    pill: "bg-[#f8fafc] text-[#475569] border-[#e2e8f0]",
-    border: "border-l-[#94a3b8]",
-    dot: "bg-[#94a3b8]",
+    pill: "bg-[#f9f9fb] text-[#475569] border-[#e4e6ec]",
+    border: "border-l-[#8b8d98]",
+    dot: "bg-[#8b8d98]",
   },
 };
 
@@ -90,7 +92,7 @@ function ScoreRing({ score, grade }: { score: number; grade: string }) {
     circumference - (Math.max(0, Math.min(100, score)) / 100) * circumference;
 
   return (
-    <div className="relative flex h-32 w-32 shrink-0 items-center justify-center text-white print:text-[#2457ff]">
+    <div className="relative flex h-32 w-32 shrink-0 items-center justify-center text-white print:text-[#d95d39]">
       <svg className="h-32 w-32 -rotate-90" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r={radius} fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="9" />
         <circle
@@ -147,8 +149,15 @@ export function ReportView({
   ) => Promise<void>;
 }) {
   const [section, setSection] = useState<
-    "overview" | "modules" | "performance" | "technical"
+    "overview" | "ai" | "modules" | "performance" | "technical"
   >("overview");
+  const [liveScan, setLiveScan] = useState<Scan>(scan);
+  const currentAiAudit =
+    liveScan.aiAudit ??
+    liveScan.summaryStats?.aiAudit ??
+    scan.aiAudit ??
+    scan.summaryStats?.aiAudit ??
+    null;
   const [search, setSearch] = useState(initialQuery ?? "");
   const [sevFilter, setSevFilter] = useState<"all" | Severity>("all");
   const [catFilter, setCatFilter] = useState<string>("all");
@@ -271,18 +280,14 @@ export function ReportView({
   return (
     <div className="space-y-6">
       {/* A. VERDICT BANNER: score, plain-language verdict, primary actions */}
-      <section className="relative z-20 rounded-[24px] bg-[linear-gradient(125deg,#2457ff_0%,#4a3cff_55%,#7c5cff_100%)] p-6 text-white shadow-[0_24px_50px_-24px_rgba(36,87,255,0.65)] sm:p-8 print:bg-none print:text-[#0a1033] print:shadow-none print:ring-1 print:ring-[#d3d8e4]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] print:hidden">
-          <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
-          <div className="absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#f43f5e]/30 blur-3xl" />
-        </div>
+      <section className="relative z-20 rounded-[24px] border border-[#272c33] bg-[#15191e] p-6 text-white shadow-[0_16px_36px_-20px_rgba(21,25,30,0.35)] sm:p-8 print:bg-none print:text-[#15191e] print:shadow-none print:ring-1 print:ring-[#d3d8e4]">
 
         <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <ScoreRing score={scan.riskScore} grade={scan.riskGrade} />
 
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-[#0a1033] shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-[#15191e] shadow-sm">
                 <span
                   className="h-2 w-2 rounded-full"
                   style={{
@@ -299,15 +304,15 @@ export function ReportView({
               <h2 className="mt-3 break-all text-[28px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[32px]">
                 {scan.targetDomain}
               </h2>
-              <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-white/85 print:text-[#545f75]">
+              <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-white/85 print:text-[#60646c]">
                 {verdict.summary}
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-white/75 print:text-[#545f75]">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-white/75 print:text-[#60646c]">
                 <a
                   href={scan.targetUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-white underline-offset-2 hover:underline print:text-[#2457ff]"
+                  className="inline-flex items-center gap-1 font-mono text-white underline-offset-2 hover:underline print:text-[#d95d39]"
                 >
                   {scan.targetUrl}
                   <ExternalLink className="h-3 w-3" />
@@ -329,7 +334,7 @@ export function ReportView({
               <button
                 type="button"
                 onClick={() => setShareOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-[#2457ff] shadow-lg transition hover:bg-[#eef2ff]"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-[#d95d39] shadow-lg transition hover:bg-[#fcf4f1]"
               >
                 <Link2 className="h-4 w-4" />
                 Share report
@@ -349,7 +354,7 @@ export function ReportView({
                 Export
                 <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
               </summary>
-              <div className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-2xl bg-white p-1.5 text-[13.5px] text-[#0a1033] shadow-[0_20px_40px_-12px_rgba(10,16,51,0.35)] ring-1 ring-black/5">
+              <div className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-2xl bg-white p-1.5 text-[13.5px] text-[#15191e] shadow-[0_20px_40px_-12px_rgba(21,25,30,0.35)] ring-1 ring-black/5">
                 {!readOnly &&
                   (
                     [
@@ -366,7 +371,7 @@ export function ReportView({
                       className="flex items-center justify-between rounded-xl px-3 py-2 font-medium hover:bg-[#f4f6ff]"
                     >
                       {label}
-                      <span className="font-mono text-[11px] uppercase text-[#8792a5]">{fmt}</span>
+                      <span className="font-mono text-[11px] uppercase text-[#8b8d98]">{fmt}</span>
                     </a>
                   ))}
                 <button
@@ -375,7 +380,7 @@ export function ReportView({
                   className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-[#f4f6ff]"
                 >
                   Markdown summary
-                  <span className="font-mono text-[11px] uppercase text-[#8792a5]">md</span>
+                  <span className="font-mono text-[11px] uppercase text-[#8b8d98]">md</span>
                 </button>
                 <button
                   type="button"
@@ -383,7 +388,7 @@ export function ReportView({
                   className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-[#f4f6ff]"
                 >
                   SARIF for code scanning
-                  <span className="font-mono text-[11px] uppercase text-[#8792a5]">sarif</span>
+                  <span className="font-mono text-[11px] uppercase text-[#8b8d98]">sarif</span>
                 </button>
               </div>
             </details>
@@ -420,7 +425,7 @@ export function ReportView({
           },
           {
             icon: Layers,
-            color: "#7c5cff",
+            color: "#2c323b",
             label: "Test modules run",
             value: scan.moduleRuns.length,
             suffix: undefined,
@@ -428,7 +433,7 @@ export function ReportView({
           },
           {
             icon: Lock,
-            color: "#8792a5",
+            color: "#8b8d98",
             label: "Not covered",
             value: requiresAccessEntries.length,
             suffix: requiresAccessEntries.length === 1 ? "area" : "areas",
@@ -436,27 +441,22 @@ export function ReportView({
           },
         ].map((k) => (
           <div key={k.label} className="xz-panel relative overflow-hidden p-5">
-            <div
-              aria-hidden="true"
-              className="absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-[0.12] blur-2xl"
-              style={{ backgroundColor: k.color }}
-            />
             <span
               className="relative flex h-10 w-10 items-center justify-center rounded-xl text-white"
-              style={{ backgroundColor: k.color, boxShadow: `0 8px 18px -8px ${k.color}` }}
+              style={{ backgroundColor: k.color }}
             >
               <k.icon className="h-5 w-5" />
             </span>
-            <p className="relative mt-4 text-[13px] font-medium text-[#545f75]">{k.label}</p>
+            <p className="relative mt-4 text-[13px] font-medium text-[#60646c]">{k.label}</p>
             <p className="relative mt-1 flex items-baseline gap-1.5">
-              <span className="text-[30px] font-extrabold leading-none tracking-[-0.04em] text-[#0a1033] tabular-nums">
+              <span className="text-[30px] font-extrabold leading-none tracking-[-0.04em] text-[#15191e] tabular-nums">
                 {k.value}
               </span>
               {k.suffix && (
-                <span className="text-[14px] font-semibold text-[#8792a5]">{k.suffix}</span>
+                <span className="text-[14px] font-semibold text-[#8b8d98]">{k.suffix}</span>
               )}
             </p>
-            <p className="relative mt-2 text-[12.5px] text-[#545f75]">{k.hint}</p>
+            <p className="relative mt-2 text-[12.5px] text-[#60646c]">{k.hint}</p>
           </div>
         ))}
       </section>
@@ -464,10 +464,17 @@ export function ReportView({
       {/* SECTION TABS */}
       <nav
         aria-label="Report sections"
-        className="no-print flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-[var(--shadow-sm)] ring-1 ring-[#e6e8f0]"
+        className="no-print flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-[var(--shadow-sm)] ring-1 ring-[#e4e6ec]"
       >
         {[
           { id: "overview" as const, label: "Summary" },
+          {
+            id: "ai" as const,
+            label:
+              currentAiAudit?.status === "completed"
+                ? "AI Full Audit"
+                : "AI Audit",
+          },
           { id: "modules" as const, label: `Test modules (${scan.moduleRuns.length})` },
           { id: "performance" as const, label: "Speed & screenshots" },
           { id: "technical" as const, label: "Technical evidence" },
@@ -482,8 +489,8 @@ export function ReportView({
               className={cn(
                 "shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition",
                 active
-                  ? "bg-[#2457ff] text-white shadow-[0_6px_14px_-6px_rgba(36,87,255,0.8)]"
-                  : "text-[#545f75] hover:bg-[#f4f6ff] hover:text-[#0a1033]"
+                  ? "bg-[#d95d39] text-white shadow-[0_6px_14px_-6px_rgba(21,25,30,0.8)]"
+                  : "text-[#60646c] hover:bg-[#f4f6ff] hover:text-[#15191e]"
               )}
             >
               {tab.label}
@@ -493,6 +500,17 @@ export function ReportView({
       </nav>
 
       {/* ================================================================= */}
+      {/* SECTION AI: GOOGLE GEMINI WHOLE-SITE AI FULL AUDIT                */}
+      {/* ================================================================= */}
+      {section === "ai" && (
+        <AiAuditPanel
+          scan={liveScan}
+          readOnly={readOnly}
+          onAuditComplete={(updated) => setLiveScan(updated)}
+        />
+      )}
+
+      {/* ================================================================= */}
       {/* SECTION 1: EXECUTIVE HEALTH SUMMARY, ISSUES, WORKING WELL & FIXES */}
       {/* ================================================================= */}
       {section === "overview" && (
@@ -500,10 +518,10 @@ export function ReportView({
           {/* 1. WHAT TO DO FIRST: the priority plan, before any detail */}
           <section>
             <div className="mb-4">
-              <h3 className="text-[20px] font-extrabold tracking-[-0.025em] text-[#0a1033]">
+              <h3 className="text-[20px] font-extrabold tracking-[-0.025em] text-[#15191e]">
                 What to fix first
               </h3>
-              <p className="mt-0.5 text-[13.5px] text-[#545f75]">
+              <p className="mt-0.5 text-[13.5px] text-[#60646c]">
                 Your issues grouped by urgency. Work left to right.
               </p>
             </div>
@@ -527,8 +545,8 @@ export function ReportView({
                   title: "Nice to have",
                   subtitle: "Low-risk hardening and best practice",
                   items: improvements,
-                  color: "#2457ff",
-                  soft: "#eef2ff",
+                  color: "#d95d39",
+                  soft: "#fcf4f1",
                 },
               ].map((bucket, i) => (
                 <div
@@ -547,10 +565,10 @@ export function ReportView({
                         {i + 1}
                       </span>
                       <div>
-                        <div className="text-[15px] font-extrabold text-[#0a1033]">
+                        <div className="text-[15px] font-extrabold text-[#15191e]">
                           {bucket.title}
                         </div>
-                        <div className="text-[12px] text-[#545f75]">{bucket.subtitle}</div>
+                        <div className="text-[12px] text-[#60646c]">{bucket.subtitle}</div>
                       </div>
                     </div>
                     <span
@@ -567,7 +585,7 @@ export function ReportView({
                       Nothing here. Nice work.
                     </div>
                   ) : (
-                    <ul className="flex-1 divide-y divide-[#eff1f6]">
+                    <ul className="flex-1 divide-y divide-[#f3f3f7]">
                       {bucket.items.slice(0, 4).map((f) => {
                         const h = humanizeFinding(f);
                         return (
@@ -582,20 +600,20 @@ export function ReportView({
                                 style={{ backgroundColor: bucket.color }}
                               />
                               <span className="min-w-0 flex-1">
-                                <span className="block text-[13.5px] font-bold text-[#0a1033] group-hover:text-[#2457ff]">
+                                <span className="block text-[13.5px] font-bold text-[#15191e] group-hover:text-[#d95d39]">
                                   {h.plainTitle}
                                 </span>
-                                <span className="mt-0.5 block truncate font-mono text-[11.5px] text-[#8792a5]">
+                                <span className="mt-0.5 block truncate font-mono text-[11.5px] text-[#8b8d98]">
                                   {h.affectedArea}
                                 </span>
                               </span>
-                              <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-[#b4bccb] transition group-hover:translate-x-0.5 group-hover:text-[#2457ff]" />
+                              <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-[#b4bccb] transition group-hover:translate-x-0.5 group-hover:text-[#d95d39]" />
                             </button>
                           </li>
                         );
                       })}
                       {bucket.items.length > 4 && (
-                        <li className="px-5 py-3 text-[12.5px] font-semibold text-[#545f75]">
+                        <li className="px-5 py-3 text-[12.5px] font-semibold text-[#60646c]">
                           +{bucket.items.length - 4} more in the list below
                         </li>
                       )}
@@ -610,10 +628,10 @@ export function ReportView({
           <section className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h3 className="text-[20px] font-extrabold tracking-[-0.025em] text-[#0a1033]">
+                <h3 className="text-[20px] font-extrabold tracking-[-0.025em] text-[#15191e]">
                   All issues ({filteredFindings.length})
                 </h3>
-                <p className="mt-0.5 text-[13.5px] text-[#545f75]">
+                <p className="mt-0.5 text-[13.5px] text-[#60646c]">
                   Most urgent first. Open an issue for what is wrong, why it matters and how to fix it.
                 </p>
               </div>
@@ -637,8 +655,8 @@ export function ReportView({
                     className={cn(
                       "rounded-full border px-3 py-1.5 text-[12px] font-semibold transition",
                       sevFilter === pill.id
-                        ? "border-[#2457ff] bg-[#2457ff] text-white shadow-[0_6px_14px_-6px_rgba(36,87,255,0.8)]"
-                        : "border-[#e6e8f0] bg-white text-[#545f75] hover:border-[#d3d8e4] hover:text-[#0a1033]"
+                        ? "border-[#d95d39] bg-[#d95d39] text-white shadow-[0_6px_14px_-6px_rgba(21,25,30,0.8)]"
+                        : "border-[#e4e6ec] bg-white text-[#60646c] hover:border-[#d3d8e4] hover:text-[#15191e]"
                     )}
                   >
                     {pill.label}
@@ -650,7 +668,7 @@ export function ReportView({
             {/* Search & Category Filter */}
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b8d98]" />
                 <input
                   type="text"
                   value={search}
@@ -705,14 +723,14 @@ export function ReportView({
                     <div
                       key={f.id}
                       className={cn(
-                        "overflow-hidden rounded-2xl border border-[#e6e8f0] border-l-4 bg-white shadow-[var(--shadow-xs)] transition hover:shadow-[var(--shadow-sm)]",
+                        "overflow-hidden rounded-2xl border border-[#e4e6ec] border-l-4 bg-white shadow-[var(--shadow-xs)] transition hover:shadow-[var(--shadow-sm)]",
                         meta.border
                       )}
                     >
                       <button
                         type="button"
                         onClick={() => toggleSet(setExpandedIssueIds, f.id)}
-                        className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left hover:bg-[#f8fafc]"
+                        className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left hover:bg-[#f9f9fb]"
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -725,19 +743,19 @@ export function ReportView({
                               <span className={cn("h-1.5 w-1.5 rounded-full", meta.dot)} />
                               {meta.label}
                             </span>
-                            <span className="text-[11px] font-medium text-[#64748b]">
+                            <span className="text-[11px] font-medium text-[#60646c]">
                               {f.category}
                             </span>
-                            <span className="text-[#cbd5e1]">·</span>
+                            <span className="text-[#d1d5df]">·</span>
                             <span className="truncate font-mono text-[11px] text-[#475569]">
                               {h.affectedArea}
                             </span>
                           </div>
-                          <div className="text-[15.5px] font-bold text-[#0a1033]">
+                          <div className="text-[15.5px] font-bold text-[#15191e]">
                             {h.plainTitle}
                           </div>
                         </div>
-                        <span className="mt-1 shrink-0 text-[#94a3b8]">
+                        <span className="mt-1 shrink-0 text-[#8b8d98]">
                           {isOpen ? (
                             <ChevronDown className="h-4 w-4" />
                           ) : (
@@ -747,10 +765,10 @@ export function ReportView({
                       </button>
 
                       {isOpen && (
-                        <div className="space-y-4 border-t border-[#f1f5f9] px-5 py-4">
+                        <div className="space-y-4 border-t border-[#f3f3f7] px-5 py-4">
                           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             <div>
-                              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748b]">
+                              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#60646c]">
                                 What is wrong
                               </div>
                               <p className="mt-1 text-[13px] leading-relaxed text-[#334155]">
@@ -758,30 +776,30 @@ export function ReportView({
                               </p>
                             </div>
                             <div>
-                              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748b]">
+                              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#60646c]">
                                 Why it matters
                               </div>
                               <p className="mt-1 text-[13px] leading-relaxed text-[#334155]">
                                 {h.whyItMatters}
                               </p>
                             </div>
-                            <div className="rounded-lg bg-[#f8fafc] p-3">
-                              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#2457ff]">
+                            <div className="rounded-lg bg-[#f9f9fb] p-3">
+                              <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#d95d39]">
                                 Recommended action
                               </div>
                               <MarkdownText
                                 text={h.recommendedAction}
-                                className="mt-1 text-[13px] leading-relaxed text-[#0a1033]"
+                                className="mt-1 text-[13px] leading-relaxed text-[#15191e]"
                               />
                             </div>
                           </div>
 
                           {/* Expandable Technical Details */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f1f5f9] pt-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f3f3f7] pt-3">
                             <button
                               type="button"
                               onClick={() => toggleSet(setExpandedTechIds, f.id)}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#0a1033]"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#15191e]"
                             >
                               <Code2 className="h-3.5 w-3.5" />
                               {showTech ? "Hide technical details" : "Show technical details"}
@@ -789,24 +807,24 @@ export function ReportView({
                             <button
                               type="button"
                               onClick={() => setSelectedFindingId(f.id)}
-                              className="text-xs font-semibold text-[#2457ff] hover:underline"
+                              className="text-xs font-semibold text-[#d95d39] hover:underline"
                             >
                               View full evidence →
                             </button>
                           </div>
 
                           {showTech && (
-                            <div className="space-y-2.5 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-4 font-mono text-[11.5px] text-[#334155]">
+                            <div className="space-y-2.5 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] p-4 font-mono text-[11.5px] text-[#334155]">
                               <div>
-                                <strong className="text-[#0a1033]">Technical Title:</strong>{" "}
+                                <strong className="text-[#15191e]">Technical Title:</strong>{" "}
                                 {f.title}
                               </div>
                               <div>
-                                <strong className="text-[#0a1033]">Affected URL:</strong>{" "}
+                                <strong className="text-[#15191e]">Affected URL:</strong>{" "}
                                 {f.affectedUrl}
                               </div>
                               <div>
-                                <strong className="text-[#0a1033]">Proof Signal:</strong>{" "}
+                                <strong className="text-[#15191e]">Proof Signal:</strong>{" "}
                                 {f.proofSignal}
                               </div>
                               {f.expectedResult && (
@@ -818,7 +836,7 @@ export function ReportView({
                                 </div>
                               )}
                               <div>
-                                <strong className="text-[#0a1033]">Reference:</strong>{" "}
+                                <strong className="text-[#15191e]">Reference:</strong>{" "}
                                 {f.cweId} · CVSS {f.cvssScore.toFixed(1)} · Module:{" "}
                                 {f.moduleId}
                               </div>
@@ -837,10 +855,10 @@ export function ReportView({
           <section>
             <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h3 className="text-[20px] font-extrabold tracking-[-0.025em] text-[#0a1033]">
+                <h3 className="text-[20px] font-extrabold tracking-[-0.025em] text-[#15191e]">
                   How each area scored
                 </h3>
-                <p className="mt-0.5 text-[13.5px] text-[#545f75]">
+                <p className="mt-0.5 text-[13.5px] text-[#60646c]">
                   Scores only count areas that were actually tested. Untested areas are labelled.
                 </p>
               </div>
@@ -855,7 +873,7 @@ export function ReportView({
                       ? "bg-[#fffbeb] text-[#b45309] border-[#fde68a]"
                       : p.status === "critical"
                         ? "bg-[#fef2f2] text-[#b91c1c] border-[#fecaca]"
-                        : "bg-[#f8fafc] text-[#64748b] border-[#e2e8f0]";
+                        : "bg-[#f9f9fb] text-[#60646c] border-[#e4e6ec]";
                 const statusLabel =
                   p.status === "healthy"
                     ? "Healthy"
@@ -873,7 +891,7 @@ export function ReportView({
                       ? "bg-[#f59e0b]"
                       : p.status === "critical"
                         ? "bg-[#f43f5e]"
-                        : "bg-[#cbd5e1]";
+                        : "bg-[#d1d5df]";
 
                 return (
                   <div
@@ -882,10 +900,10 @@ export function ReportView({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-[15px] font-extrabold text-[#0a1033]">
+                        <div className="text-[15px] font-extrabold text-[#15191e]">
                           {p.label}
                         </div>
-                        <div className="mt-0.5 text-[11.5px] text-[#64748b]">
+                        <div className="mt-0.5 text-[11.5px] text-[#60646c]">
                           {p.description}
                         </div>
                       </div>
@@ -902,11 +920,11 @@ export function ReportView({
                     <div className="mt-4">
                       <div className="mb-1.5 flex items-center justify-between text-xs">
                         <span className="text-[#475569]">{p.note}</span>
-                        <span className="font-mono font-semibold text-[#0a1033]">
+                        <span className="font-mono font-semibold text-[#15191e]">
                           {p.score !== null ? `${p.score}/100` : "—"}
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#eff1f6]">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#f3f3f7]">
                         <div
                           className={cn("h-full rounded-full transition-all", barColor)}
                           style={{ width: `${p.score ?? 0}%` }}
@@ -927,10 +945,10 @@ export function ReportView({
                   <ShieldCheck className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="text-[17px] font-extrabold tracking-[-0.02em] text-[#0a1033]">
+                  <h3 className="text-[17px] font-extrabold tracking-[-0.02em] text-[#15191e]">
                     What passed ({passedTests.length})
                   </h3>
-                  <p className="text-[13px] text-[#545f75]">
+                  <p className="text-[13px] text-[#60646c]">
                     Areas that behaved correctly during testing.
                   </p>
                 </div>
@@ -946,17 +964,17 @@ export function ReportView({
               )}
             </div>
             {passedTests.length === 0 ? (
-              <p className="border-t border-[#eff1f6] px-6 py-5 text-[13px] text-[#545f75]">
+              <p className="border-t border-[#f3f3f7] px-6 py-5 text-[13px] text-[#60646c]">
                 Run a Standard or Deep scan to see individual passed checks.
               </p>
             ) : (
-              <ul className="grid grid-cols-1 gap-x-6 border-t border-[#eff1f6] px-6 py-3 md:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-x-6 border-t border-[#f3f3f7] px-6 py-3 md:grid-cols-2">
                 {(showAllPassed ? passedTests : passedTests.slice(0, 6)).map((tc) => (
                   <li key={tc.id} className="flex items-start gap-2.5 py-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0fb5a6]" />
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-semibold text-[#0a1033]">{tc.name}</div>
-                      <div className="truncate font-mono text-[11.5px] text-[#8792a5]">{tc.actual}</div>
+                      <div className="text-[13.5px] font-semibold text-[#15191e]">{tc.name}</div>
+                      <div className="truncate font-mono text-[11.5px] text-[#8b8d98]">{tc.actual}</div>
                     </div>
                   </li>
                 ))}
@@ -974,15 +992,15 @@ export function ReportView({
           {moduleGroups.map((grp) => (
             <div
               key={grp.id}
-              className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white"
+              className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white"
             >
-              <div className="border-b border-[#e2e8f0] bg-[#f8fafc] px-5 py-3.5">
-                <h3 className="text-[14px] font-bold text-[#0a1033]">
+              <div className="border-b border-[#e4e6ec] bg-[#f9f9fb] px-5 py-3.5">
+                <h3 className="text-[14px] font-bold text-[#15191e]">
                   {grp.label}
                 </h3>
-                <p className="text-xs text-[#64748b]">{grp.description}</p>
+                <p className="text-xs text-[#60646c]">{grp.description}</p>
               </div>
-              <div className="divide-y divide-[#f1f5f9]">
+              <div className="divide-y divide-[#f3f3f7]">
                 {grp.modules.map((m) => {
                   const open = expandedModuleIds.has(m.run.moduleId);
                   const hasIssues = m.findings.length > 0 || m.testsFailed > 0;
@@ -991,7 +1009,7 @@ export function ReportView({
                       <button
                         type="button"
                         onClick={() => toggleSet(setExpandedModuleIds, m.run.moduleId)}
-                        className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-[#f8fafc]"
+                        className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-[#f9f9fb]"
                       >
                         <div className="flex items-start gap-3">
                           {hasIssues ? (
@@ -1000,10 +1018,10 @@ export function ReportView({
                             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#16a34a]" />
                           )}
                           <div>
-                            <div className="text-[13.5px] font-semibold text-[#0a1033]">
+                            <div className="text-[13.5px] font-semibold text-[#15191e]">
                               {m.plainName}
                             </div>
-                            <div className="text-xs text-[#64748b]">
+                            <div className="text-xs text-[#60646c]">
                               {m.plainDesc}
                             </div>
                           </div>
@@ -1027,19 +1045,19 @@ export function ReportView({
                               ? `${m.findings.length} issue(s)`
                               : "Passed"}
                           </span>
-                          <span className="font-mono text-[11px] text-[#94a3b8]">
+                          <span className="font-mono text-[11px] text-[#8b8d98]">
                             {(m.run.durationMs / 1000).toFixed(1)}s
                           </span>
                           {open ? (
-                            <ChevronDown className="h-4 w-4 text-[#94a3b8]" />
+                            <ChevronDown className="h-4 w-4 text-[#8b8d98]" />
                           ) : (
-                            <ChevronRight className="h-4 w-4 text-[#94a3b8]" />
+                            <ChevronRight className="h-4 w-4 text-[#8b8d98]" />
                           )}
                         </div>
                       </button>
 
                       {open && (
-                        <div className="border-t border-[#f1f5f9] bg-[#f8fafc] px-5 py-3.5 text-xs">
+                        <div className="border-t border-[#f3f3f7] bg-[#f9f9fb] px-5 py-3.5 text-xs">
                           {m.findings.length === 0 ? (
                             <div className="text-[#15803d]">
                               ✓ Completed cleanly ({m.run.triggerReason}). No issues found.
@@ -1051,20 +1069,20 @@ export function ReportView({
                                 return (
                                   <div
                                     key={f.id}
-                                    className="flex items-center justify-between gap-3 rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5"
+                                    className="flex items-center justify-between gap-3 rounded-lg border border-[#e4e6ec] bg-white px-3.5 py-2.5"
                                   >
                                     <div>
-                                      <div className="font-semibold text-[#0a1033]">
+                                      <div className="font-semibold text-[#15191e]">
                                         {h.plainTitle}
                                       </div>
-                                      <div className="text-[11px] text-[#64748b]">
+                                      <div className="text-[11px] text-[#60646c]">
                                         {h.whatIsWrong}
                                       </div>
                                     </div>
                                     <button
                                       type="button"
                                       onClick={() => setSelectedFindingId(f.id)}
-                                      className="shrink-0 font-semibold text-[#2457ff] hover:underline"
+                                      className="shrink-0 font-semibold text-[#d95d39] hover:underline"
                                     >
                                       Inspect
                                     </button>
@@ -1090,19 +1108,19 @@ export function ReportView({
       {section === "performance" && (
         <div className="space-y-6">
           {/* Speed Table */}
-          <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white">
-            <div className="border-b border-[#e2e8f0] bg-[#f8fafc] px-5 py-3.5">
-              <h3 className="text-[14px] font-bold text-[#0a1033]">
+          <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white">
+            <div className="border-b border-[#e4e6ec] bg-[#f9f9fb] px-5 py-3.5">
+              <h3 className="text-[14px] font-bold text-[#15191e]">
                 Page &amp; Server Response Speed
               </h3>
-              <p className="text-xs text-[#64748b]">
+              <p className="text-xs text-[#60646c]">
                 Measured under real concurrent requests. Faster P95 times mean snappier page loads for visitors.
               </p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748b]">
+                  <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#60646c]">
                     <th className="px-5 py-3">Page / Endpoint</th>
                     <th className="px-4 py-3 text-right">Typical (P50)</th>
                     <th className="px-4 py-3 text-right">Slowest 5% (P95)</th>
@@ -1111,19 +1129,19 @@ export function ReportView({
                     <th className="px-5 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f1f5f9]">
+                <tbody className="divide-y divide-[#f3f3f7]">
                   {performance.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-8 text-center text-[#64748b]">
+                      <td colSpan={6} className="px-5 py-8 text-center text-[#60646c]">
                         Speed profiling runs on Standard &amp; Deep scans.
                       </td>
                     </tr>
                   ) : (
                     performance.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#f8fafc]">
-                        <td className="px-5 py-3 font-mono text-[#0a1033]">{p.endpoint}</td>
+                      <tr key={p.id} className="hover:bg-[#f9f9fb]">
+                        <td className="px-5 py-3 font-mono text-[#15191e]">{p.endpoint}</td>
                         <td className="px-4 py-3 text-right font-mono">{p.p50Ms}ms</td>
-                        <td className="px-4 py-3 text-right font-mono font-semibold text-[#0a1033]">
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-[#15191e]">
                           {p.p95Ms}ms
                         </td>
                         <td className="px-4 py-3 text-right font-mono">{p.p99Ms}ms</td>
@@ -1145,13 +1163,13 @@ export function ReportView({
 
           {/* Desktop & Mobile Screenshots */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white lg:col-span-8">
-              <div className="border-b border-[#e2e8f0] bg-[#f8fafc] px-4 py-2.5 text-xs font-semibold text-[#0a1033]">
+            <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white lg:col-span-8">
+              <div className="border-b border-[#e4e6ec] bg-[#f9f9fb] px-4 py-2.5 text-xs font-semibold text-[#15191e]">
                 Desktop View Capture (1440×900)
               </div>
               <div className="p-4">
                 {desktopShotErr ? (
-                  <div className="rounded-lg border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-8 text-center text-xs text-[#64748b]">
+                  <div className="rounded-lg border border-dashed border-[#d1d5df] bg-[#f9f9fb] p-8 text-center text-xs text-[#60646c]">
                     Desktop screenshot not available for this scan. Run a new Standard or Deep scan to capture live browser screenshots.
                   </div>
                 ) : (
@@ -1160,18 +1178,18 @@ export function ReportView({
                     src={apiClient.getScanScreenshotUrl(scan.id, "desktop")}
                     alt="Desktop Browser Capture"
                     onError={() => setDesktopShotErr(true)}
-                    className="w-full rounded-lg border border-[#e2e8f0] object-cover"
+                    className="w-full rounded-lg border border-[#e4e6ec] object-cover"
                   />
                 )}
               </div>
             </div>
-            <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white lg:col-span-4">
-              <div className="border-b border-[#e2e8f0] bg-[#f8fafc] px-4 py-2.5 text-xs font-semibold text-[#0a1033]">
+            <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white lg:col-span-4">
+              <div className="border-b border-[#e4e6ec] bg-[#f9f9fb] px-4 py-2.5 text-xs font-semibold text-[#15191e]">
                 Mobile View Capture (390×844)
               </div>
               <div className="p-4">
                 {mobileShotErr ? (
-                  <div className="rounded-lg border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-8 text-center text-xs text-[#64748b]">
+                  <div className="rounded-lg border border-dashed border-[#d1d5df] bg-[#f9f9fb] p-8 text-center text-xs text-[#60646c]">
                     Mobile screenshot not available for this scan.
                   </div>
                 ) : (
@@ -1180,7 +1198,7 @@ export function ReportView({
                     src={apiClient.getScanScreenshotUrl(scan.id, "mobile")}
                     alt="Mobile Browser Capture"
                     onError={() => setMobileShotErr(true)}
-                    className="mx-auto max-h-[540px] rounded-lg border border-[#e2e8f0] object-contain"
+                    className="mx-auto max-h-[540px] rounded-lg border border-[#e4e6ec] object-contain"
                   />
                 )}
               </div>
@@ -1195,14 +1213,14 @@ export function ReportView({
       {section === "technical" && (
         <div className="space-y-6">
           {/* Honest Coverage Matrix */}
-          <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white">
-            <div className="flex items-center gap-2 border-b border-[#e2e8f0] bg-[#f8fafc] px-5 py-3.5">
-              <Lock className="h-4 w-4 text-[#64748b]" />
+          <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white">
+            <div className="flex items-center gap-2 border-b border-[#e4e6ec] bg-[#f9f9fb] px-5 py-3.5">
+              <Lock className="h-4 w-4 text-[#60646c]" />
               <div>
-                <h3 className="text-[14px] font-bold text-[#0a1033]">
+                <h3 className="text-[14px] font-bold text-[#15191e]">
                   Testing Coverage &amp; Access Transparency ({coverage.length})
                 </h3>
-                <p className="text-xs text-[#64748b]">
+                <p className="text-xs text-[#60646c]">
                   Exact record of what was tested versus what requires optional login, API docs, or staging DB access.
                 </p>
               </div>
@@ -1210,16 +1228,16 @@ export function ReportView({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748b]">
+                  <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#60646c]">
                     <th className="px-5 py-3">Status</th>
                     <th className="px-4 py-3">Category</th>
                     <th className="px-4 py-3">Target</th>
                     <th className="px-5 py-3">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f1f5f9]">
+                <tbody className="divide-y divide-[#f3f3f7]">
                   {coverage.map((c) => (
-                    <tr key={c.id} className="hover:bg-[#f8fafc]">
+                    <tr key={c.id} className="hover:bg-[#f9f9fb]">
                       <td className="px-5 py-3 font-mono font-semibold">
                         <span
                           className={cn(
@@ -1228,14 +1246,14 @@ export function ReportView({
                               ? "bg-[#dcfce7] text-[#166534]"
                               : c.status === "failed"
                                 ? "bg-[#fee2e2] text-[#b91c1c]"
-                                : "bg-[#f1f5f9] text-[#475569]"
+                                : "bg-[#f3f3f7] text-[#475569]"
                           )}
                         >
                           {c.status.replace("_", " ").toUpperCase()}
                         </span>
                       </td>
                       <td className="px-4 py-3 font-mono text-[#475569]">{c.category}</td>
-                      <td className="px-4 py-3 font-mono text-[#0a1033]">{c.targetRef}</td>
+                      <td className="px-4 py-3 font-mono text-[#15191e]">{c.targetRef}</td>
                       <td className="px-5 py-3 text-[#334155]">{c.reason}</td>
                     </tr>
                   ))}
@@ -1245,16 +1263,16 @@ export function ReportView({
           </div>
 
           {/* All Test Cases */}
-          <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white">
-            <div className="border-b border-[#e2e8f0] bg-[#f8fafc] px-5 py-3.5">
-              <h3 className="text-[14px] font-bold text-[#0a1033]">
+          <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white">
+            <div className="border-b border-[#e4e6ec] bg-[#f9f9fb] px-5 py-3.5">
+              <h3 className="text-[14px] font-bold text-[#15191e]">
                 Automated Test Assertions ({testCases.length})
               </h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748b]">
+                  <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#60646c]">
                     <th className="px-5 py-3">Result</th>
                     <th className="px-4 py-3">Test Case</th>
                     <th className="px-4 py-3">Expected</th>
@@ -1262,9 +1280,9 @@ export function ReportView({
                     <th className="px-5 py-3 text-right">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f1f5f9]">
+                <tbody className="divide-y divide-[#f3f3f7]">
                   {testCases.map((tc) => (
-                    <tr key={tc.id} className="hover:bg-[#f8fafc]">
+                    <tr key={tc.id} className="hover:bg-[#f9f9fb]">
                       <td className="px-5 py-3 font-mono font-semibold">
                         <span
                           className={
@@ -1277,14 +1295,14 @@ export function ReportView({
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-medium text-[#0a1033]">{tc.name}</div>
-                        <div className="font-mono text-[11px] text-[#64748b]">
+                        <div className="font-medium text-[#15191e]">{tc.name}</div>
+                        <div className="font-mono text-[11px] text-[#60646c]">
                           {tc.httpMethod} {tc.endpoint}
                         </div>
                       </td>
                       <td className="px-4 py-3 text-[#334155]">{tc.expected}</td>
                       <td className="px-4 py-3 font-mono text-[#334155]">{tc.actual}</td>
-                      <td className="px-5 py-3 text-right font-mono text-[#64748b]">
+                      <td className="px-5 py-3 text-right font-mono text-[#60646c]">
                         {tc.durationMs}ms
                       </td>
                     </tr>
@@ -1295,23 +1313,23 @@ export function ReportView({
           </div>
 
           {/* Discovered Surface */}
-          <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white">
-            <div className="flex items-center gap-2 border-b border-[#e2e8f0] bg-[#f8fafc] px-5 py-3.5">
-              <Info className="h-4 w-4 text-[#64748b]" />
-              <h3 className="text-[14px] font-bold text-[#0a1033]">
+          <div className="overflow-hidden rounded-xl border border-[#e4e6ec] bg-white">
+            <div className="flex items-center gap-2 border-b border-[#e4e6ec] bg-[#f9f9fb] px-5 py-3.5">
+              <Info className="h-4 w-4 text-[#60646c]" />
+              <h3 className="text-[14px] font-bold text-[#15191e]">
                 Discovered Pages, Scripts &amp; APIs ({assets.length})
               </h3>
             </div>
             <div className="max-h-80 overflow-auto">
               <table className="w-full text-left text-xs">
-                <tbody className="divide-y divide-[#f1f5f9]">
+                <tbody className="divide-y divide-[#f3f3f7]">
                   {assets.map((a) => (
-                    <tr key={a.id} className="hover:bg-[#f8fafc]">
-                      <td className="px-5 py-2.5 font-mono text-[11px] uppercase text-[#64748b]">
+                    <tr key={a.id} className="hover:bg-[#f9f9fb]">
+                      <td className="px-5 py-2.5 font-mono text-[11px] uppercase text-[#60646c]">
                         {a.assetType}
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-[#0a1033]">{a.url}</td>
-                      <td className="px-5 py-2.5 text-right font-mono text-[#64748b]">
+                      <td className="px-4 py-2.5 font-mono text-[#15191e]">{a.url}</td>
+                      <td className="px-5 py-2.5 text-right font-mono text-[#60646c]">
                         {a.source}
                       </td>
                     </tr>
@@ -1323,9 +1341,17 @@ export function ReportView({
         </div>
       )}
 
+      {/* End-of-Report Visual Evidence Screenshots & Recorded Audit Video */}
+      <EvidenceMediaSection scan={liveScan} />
+
       {/* Full Technical Evidence & Regression Drawer */}
       <FindingDrawer
         finding={selectedFinding}
+        aiPatch={
+          selectedFinding && currentAiAudit?.findingPatches
+            ? currentAiAudit.findingPatches.find((p) => p.findingId === selectedFinding.id) ?? null
+            : null
+        }
         findingIndex={selectedIndex >= 0 ? selectedIndex : undefined}
         totalFindings={filteredFindings.length}
         teamMembers={teamMembers}

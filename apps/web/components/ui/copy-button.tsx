@@ -37,7 +37,7 @@ export function CopyButton({
           "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition",
           copied
             ? "border-[#22c55e]/40 bg-[#14532d]/40 text-[#86efac]"
-            : "border-white/15 bg-white/[0.06] text-[#cbd5e1] hover:border-white/25 hover:bg-white/10 hover:text-white",
+            : "border-white/15 bg-white/[0.06] text-[#d1d5df] hover:border-white/25 hover:bg-white/10 hover:text-white",
           className
         )}
       >
@@ -48,7 +48,7 @@ export function CopyButton({
           </>
         ) : (
           <>
-            <Copy className="h-3.5 w-3.5 text-[#94a3b8]" />
+            <Copy className="h-3.5 w-3.5 text-[#8b8d98]" />
             {label}
           </>
         )}
@@ -73,7 +73,7 @@ export function CopyButton({
         </>
       ) : (
         <>
-          <Copy className="h-3.5 w-3.5 text-[#64748b]" />
+          <Copy className="h-3.5 w-3.5 text-[#60646c]" />
           {label}
         </>
       )}

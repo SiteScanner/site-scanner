@@ -55,7 +55,7 @@ export default function AdminRbacPage() {
         </button>
       }
     >
-      <div className="mb-4 rounded-lg border border-[#dde5ff] bg-[#eef2ff] px-4 py-3 text-xs text-[#1e3a8a]">
+      <div className="mb-4 rounded-lg border border-[#f2d6cc] bg-[#fcf4f1] px-4 py-3 text-xs text-[#1e3a8a]">
         <strong>Live enforcement:</strong> Any permission toggled here
         immediately updates the RBAC matrix visible to every organization in{" "}
         <code className="font-mono">/team</code> and records an{" "}
@@ -66,7 +66,7 @@ export default function AdminRbacPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
+              <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
                 <th className="px-5 py-3.5">Capability</th>
                 {ROLES.map((r) => (
                   <th key={r.id} className="px-4 py-3.5 text-center">
@@ -75,14 +75,14 @@ export default function AdminRbacPage() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1f5f9]">
+            <tbody className="divide-y divide-[#f3f3f7]">
               {policies.map((row) => (
-                <tr key={row.id} className="hover:bg-[#f8fafc]">
+                <tr key={row.id} className="hover:bg-[#f9f9fb]">
                   <td className="px-5 py-4">
-                    <div className="font-semibold text-[#0a1033]">
+                    <div className="font-semibold text-[#15191e]">
                       {row.capability}
                     </div>
-                    <div className="mt-0.5 text-[11.5px] text-[#64748b]">
+                    <div className="mt-0.5 text-[11.5px] text-[#60646c]">
                       {row.description}
                     </div>
                   </td>
@@ -95,7 +95,7 @@ export default function AdminRbacPage() {
                         {isOwner ? (
                           <span
                             title="Organization Owner always retains full access"
-                            className="inline-flex items-center gap-1 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-2 py-1 text-[10.5px] font-medium text-[#64748b]"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#e4e6ec] bg-[#f9f9fb] px-2 py-1 text-[10.5px] font-medium text-[#60646c]"
                           >
                             <Lock className="h-3 w-3" />
                             Locked
@@ -109,7 +109,7 @@ export default function AdminRbacPage() {
                             onClick={() => handleToggle(row.id, r.id, allowed)}
                             className={cn(
                               "relative inline-flex h-5 w-9 cursor-pointer items-center rounded-full p-0.5 transition-colors",
-                              allowed ? "bg-[#2457ff]" : "bg-[#cbd5e1]"
+                              allowed ? "bg-[#d95d39]" : "bg-[#d1d5df]"
                             )}
                           >
                             <span

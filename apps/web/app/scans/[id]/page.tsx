@@ -126,7 +126,7 @@ export default function ScanDetailPage() {
   if (scan === undefined) {
     return (
       <AppShell title="Scan execution" breadcrumb="Scan">
-        <div className="xz-panel p-8 text-xs text-[#64748b]">
+        <div className="xz-panel p-8 text-xs text-[#60646c]">
           Loading scan execution telemetry...
         </div>
       </AppShell>
@@ -175,7 +175,7 @@ export default function ScanDetailPage() {
     <AppShell breadcrumb="Scan">
       {/* 1. Live banner */}
       <section
-        className="relative mb-6 overflow-hidden rounded-[24px] p-6 text-white shadow-[0_24px_50px_-24px_rgba(36,87,255,0.65)] sm:p-8"
+        className="relative mb-6 overflow-hidden rounded-[24px] p-6 text-white shadow-[0_24px_50px_-24px_rgba(21,25,30,0.65)] sm:p-8"
         style={{ background: statusMeta.gradient }}
       >
         <div aria-hidden="true" className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
@@ -185,7 +185,7 @@ export default function ScanDetailPage() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <ProgressRing pct={pct} running={isRunning} />
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-[#0a1033] shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12.5px] font-bold text-[#15191e] shadow-sm">
                 <span className="relative flex h-2 w-2">
                   {isRunning && (
                     <span
@@ -199,7 +199,7 @@ export default function ScanDetailPage() {
                   />
                 </span>
                 {statusMeta.label}
-                <span className="font-medium text-[#8792a5]">
+                <span className="font-medium text-[#8b8d98]">
                   · {PROFILE_LABEL[scan.profile]}
                 </span>
               </span>
@@ -219,7 +219,7 @@ export default function ScanDetailPage() {
             {scan.status === "completed" && (
               <Link
                 href={`/scans/${scan.id}/report`}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-[#2457ff] shadow-lg transition hover:bg-[#eef2ff]"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-[#d95d39] shadow-lg transition hover:bg-[#fcf4f1]"
               >
                 <FileBarChart2 className="h-4 w-4" />
                 View report
@@ -252,8 +252,8 @@ export default function ScanDetailPage() {
       {/* 2. Live numbers */}
       <section className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         {[
-          { icon: Network, color: "#2457ff", label: "Endpoints found", value: scan.summaryStats.endpoints },
-          { icon: FileCode2, color: "#7c5cff", label: "JavaScript files", value: scan.summaryStats.jsFiles },
+          { icon: Network, color: "#d95d39", label: "Endpoints found", value: scan.summaryStats.endpoints },
+          { icon: FileCode2, color: "#2c323b", label: "JavaScript files", value: scan.summaryStats.jsFiles },
           {
             icon: ShieldAlert,
             color: findings.length > 0 ? "#f43f5e" : "#0fb5a6",
@@ -270,8 +270,8 @@ export default function ScanDetailPage() {
               <k.icon className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-[#545f75]">{k.label}</p>
-              <p className="text-[26px] font-extrabold leading-tight tracking-[-0.035em] text-[#0a1033] tabular-nums">
+              <p className="text-[13px] font-medium text-[#60646c]">{k.label}</p>
+              <p className="text-[26px] font-extrabold leading-tight tracking-[-0.035em] text-[#15191e] tabular-nums">
                 {k.value}
               </p>
             </div>
@@ -282,22 +282,22 @@ export default function ScanDetailPage() {
       {/* 3. Pipeline */}
       <section className="xz-panel mb-6 p-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-[#0a1033]">
+          <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-[#15191e]">
             Scan progress
           </h2>
-          <span className="text-[13px] font-semibold text-[#545f75]">
+          <span className="text-[13px] font-semibold text-[#60646c]">
             {scan.completedStages.length} of {STAGES.length} stages done
           </span>
         </div>
         <ol className="relative grid grid-cols-1 gap-5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
           <div
             aria-hidden="true"
-            className="absolute left-[18px] top-[17px] hidden h-[3px] rounded-full bg-[#eff1f6] lg:block"
+            className="absolute left-[18px] top-[17px] hidden h-[3px] rounded-full bg-[#f3f3f7] lg:block"
             style={{ width: "calc((100% - 60px) * 5 / 6 + 60px)" }}
           />
           <div
             aria-hidden="true"
-            className="absolute left-[18px] top-[17px] hidden h-[3px] rounded-full bg-gradient-to-r from-[#0fb5a6] to-[#2457ff] transition-all duration-700 lg:block"
+            className="absolute left-[18px] top-[17px] hidden h-[3px] rounded-full bg-gradient-to-r from-[#0fb5a6] to-[#d95d39] transition-all duration-700 lg:block"
             style={{
               width: `calc(((100% - 60px) * 5 / 6 + 60px) * ${Math.min(scan.completedStages.length, STAGES.length - 1) / (STAGES.length - 1)})`,
             }}
@@ -313,8 +313,8 @@ export default function ScanDetailPage() {
                     done
                       ? "bg-[#0fb5a6] text-white"
                       : active
-                        ? "bg-[#2457ff] text-white shadow-[0_0_0_6px_rgba(36,87,255,0.15)]"
-                        : "bg-[#eff1f6] text-[#8792a5]"
+                        ? "bg-[#d95d39] text-white shadow-[0_0_0_6px_rgba(21,25,30,0.15)]"
+                        : "bg-[#f3f3f7] text-[#8b8d98]"
                   )}
                 >
                   {done ? (
@@ -329,12 +329,12 @@ export default function ScanDetailPage() {
                   <div
                     className={cn(
                       "text-[14px] font-bold",
-                      done || active ? "text-[#0a1033]" : "text-[#8792a5]"
+                      done || active ? "text-[#15191e]" : "text-[#8b8d98]"
                     )}
                   >
                     {st.label}
                   </div>
-                  <div className="mt-0.5 text-[12.5px] leading-snug text-[#545f75]">
+                  <div className="mt-0.5 text-[12.5px] leading-snug text-[#60646c]">
                     {st.desc}
                   </div>
                 </div>
@@ -356,7 +356,7 @@ export default function ScanDetailPage() {
               </div>
               <h2 className="text-[14px] font-bold text-white">Live activity</h2>
             </div>
-            <span className="text-[12px] font-medium text-[#8792a5]">
+            <span className="text-[12px] font-medium text-[#8b8d98]">
               {events.length} {events.length === 1 ? "event" : "events"}
             </span>
           </div>
@@ -367,7 +367,7 @@ export default function ScanDetailPage() {
             className="h-[420px] overflow-y-auto px-2 py-3 font-mono text-[12px] leading-relaxed"
           >
             {events.length === 0 ? (
-              <div className="px-3 py-2 text-[#8792a5]">Waiting for the worker to start...</div>
+              <div className="px-3 py-2 text-[#8b8d98]">Waiting for the worker to start...</div>
             ) : (
               events.map((ev) => (
                 <div key={ev.id} className="flex items-start gap-3 rounded-lg px-3 py-1.5 hover:bg-white/[0.04]">
@@ -378,7 +378,7 @@ export default function ScanDetailPage() {
                       second: "2-digit",
                     })}
                   </span>
-                  <span className={cn("w-[72px] shrink-0 font-bold", LEVEL_COLOR[ev.level] ?? "text-[#8fb0ff]")}>
+                  <span className={cn("w-[72px] shrink-0 font-bold", LEVEL_COLOR[ev.level] ?? "text-[#e4967e]")}>
                     {ev.level}
                   </span>
                   <span className="min-w-0 break-words text-[#d6deff]">{ev.message}</span>
@@ -386,8 +386,8 @@ export default function ScanDetailPage() {
               ))
             )}
             {isRunning && (
-              <div className="px-3 py-1.5 text-[#8fb0ff]">
-                <span className="inline-block h-4 w-2 animate-pulse bg-[#8fb0ff] align-middle" />
+              <div className="px-3 py-1.5 text-[#e4967e]">
+                <span className="inline-block h-4 w-2 animate-pulse bg-[#e4967e] align-middle" />
               </div>
             )}
           </div>
@@ -395,10 +395,10 @@ export default function ScanDetailPage() {
 
         <div className="xz-panel flex flex-col overflow-hidden lg:col-span-5">
           <div className="flex items-center justify-between px-5 py-4">
-            <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-[#0a1033]">
+            <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-[#15191e]">
               Verified findings
             </h2>
-            <span className="rounded-full bg-[#f1f3f7] px-2.5 py-0.5 text-[12.5px] font-bold text-[#0a1033] tabular-nums">
+            <span className="rounded-full bg-[#f1f3f7] px-2.5 py-0.5 text-[12.5px] font-bold text-[#15191e] tabular-nums">
               {findings.length}
             </span>
           </div>
@@ -408,15 +408,15 @@ export default function ScanDetailPage() {
                 <span
                   className={cn(
                     "flex h-14 w-14 items-center justify-center rounded-2xl",
-                    isRunning ? "bg-[#eef2ff] text-[#2457ff]" : "bg-[#e7f8f5] text-[#0fb5a6]"
+                    isRunning ? "bg-[#fcf4f1] text-[#d95d39]" : "bg-[#e7f8f5] text-[#0fb5a6]"
                   )}
                 >
                   {isRunning ? <Radar className="h-7 w-7 animate-pulse" /> : <ShieldCheck className="h-7 w-7" />}
                 </span>
-                <p className="mt-4 text-[15px] font-bold text-[#0a1033]">
+                <p className="mt-4 text-[15px] font-bold text-[#15191e]">
                   {isRunning ? "Looking for issues..." : "No issues found"}
                 </p>
-                <p className="mt-1 text-[13px] text-[#545f75]">
+                <p className="mt-1 text-[13px] text-[#60646c]">
                   {isRunning
                     ? "Issues appear here as soon as they are proven."
                     : "Nothing could be confirmed by execution in this scan."}
@@ -434,18 +434,18 @@ export default function ScanDetailPage() {
                   <span
                     aria-hidden="true"
                     className="absolute inset-y-0 left-0 w-1"
-                    style={{ backgroundColor: SEV_COLOR[f.severity] ?? "#8792a5" }}
+                    style={{ backgroundColor: SEV_COLOR[f.severity] ?? "#8b8d98" }}
                   />
                   <div className="flex items-center justify-between gap-2">
                     <SeverityBadge severity={f.severity} />
-                    <span className="text-[13px] font-extrabold tabular-nums" style={{ color: SEV_COLOR[f.severity] ?? "#8792a5" }}>
+                    <span className="text-[13px] font-extrabold tabular-nums" style={{ color: SEV_COLOR[f.severity] ?? "#8b8d98" }}>
                       {f.cvssScore.toFixed(1)}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-[13.5px] font-bold leading-snug text-[#0a1033] group-hover:text-[#2457ff]">
+                  <div className="mt-1.5 text-[13.5px] font-bold leading-snug text-[#15191e] group-hover:text-[#d95d39]">
                     {f.title}
                   </div>
-                  <div className="mt-0.5 truncate font-mono text-[11.5px] text-[#8792a5]">
+                  <div className="mt-0.5 truncate font-mono text-[11.5px] text-[#8b8d98]">
                     {f.affectedUrl}
                   </div>
                 </Link>
@@ -471,22 +471,22 @@ const STATUS_META: Record<
   queued: {
     label: "Queued",
     dot: "#f59e0b",
-    gradient: "linear-gradient(125deg, #2457ff 0%, #4a3cff 55%, #7c5cff 100%)",
+    gradient: "linear-gradient(125deg, #d95d39 0%, #c44e2b 55%, #2c323b 100%)",
   },
   running: {
     label: "Scanning live",
     dot: "#0fb5a6",
-    gradient: "linear-gradient(125deg, #2457ff 0%, #4a3cff 55%, #7c5cff 100%)",
+    gradient: "linear-gradient(125deg, #d95d39 0%, #c44e2b 55%, #2c323b 100%)",
   },
   completed: {
     label: "Completed",
     dot: "#0fb5a6",
-    gradient: "linear-gradient(125deg, #2457ff 0%, #4a3cff 55%, #7c5cff 100%)",
+    gradient: "linear-gradient(125deg, #d95d39 0%, #c44e2b 55%, #2c323b 100%)",
   },
   cancelled: {
     label: "Cancelled",
-    dot: "#8792a5",
-    gradient: "linear-gradient(125deg, #3b4556 0%, #545f75 100%)",
+    dot: "#8b8d98",
+    gradient: "linear-gradient(125deg, #3b4556 0%, #60646c 100%)",
   },
   failed: {
     label: "Failed",
@@ -496,7 +496,7 @@ const STATUS_META: Record<
 };
 
 const LEVEL_COLOR: Record<string, string> = {
-  INFO: "text-[#8fb0ff]",
+  INFO: "text-[#e4967e]",
   SURFACE: "text-[#5eead4]",
   ROUTER: "text-[#c4b5fd]",
   MODULE: "text-[#93c5fd]",
@@ -507,9 +507,9 @@ const LEVEL_COLOR: Record<string, string> = {
 const SEV_COLOR: Record<string, string> = {
   critical: "#f43f5e",
   high: "#f59e0b",
-  medium: "#7c5cff",
-  low: "#2457ff",
-  info: "#8792a5",
+  medium: "#2c323b",
+  low: "#d95d39",
+  info: "#8b8d98",
 };
 
 function ProgressRing({ pct, running }: { pct: number; running: boolean }) {
