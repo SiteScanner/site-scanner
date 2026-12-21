@@ -4,11 +4,10 @@ node_modules/
 __pycache__/
 .pytest_cache/
 *.pyc
-.env
-.env.local
 *.db
 *.tsbuildinfo
 apps/api/screenshots/
 .neon
 
 apps/api/artifacts/
+config.bat
