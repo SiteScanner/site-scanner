@@ -2,93 +2,29 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Check,
   Clock,
   Mail,
-  Minus,
   Search,
+  Shield,
   Trash2,
   UserCheck,
   UserPlus,
+  Users,
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { CopyButton } from "@/components/ui/copy-button";
 import { apiClient } from "@/lib/api-client";
 import { subscribeMockStore } from "@/lib/mock-store";
-import type {
-  Finding,
-  Organization,
-  OrgRole,
-  RbacPolicyRow,
-  TeamMember,
-} from "@/lib/types";
+import type { AuthUser, Finding, TeamMember } from "@/lib/types";
 import { cn, formatRelativeTime } from "@/lib/utils";
 
-const ROLE_META: Record<
-  OrgRole,
-  { label: string; shortDesc: string; badgeCls: string }
-> = {
-  owner: {
-    label: "Owner",
-    shortDesc: "Full organization control, billing, domains, and RBAC.",
-    badgeCls: "border-[#ecc5b8] bg-[#fcf4f1] text-[#d95d39]",
-  },
-  manager: {
-    label: "Manager",
-    shortDesc: "Invite team, launch scans, triage & assign findings, share reports.",
-    badgeCls: "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]",
-  },
-  qa: {
-    label: "QA Engineer",
-    shortDesc: "Run scans on verified targets, verify fixes, and update triage status.",
-    badgeCls: "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]",
-  },
-  developer: {
-    label: "Developer",
-    shortDesc: "Inspect cURL PoCs & HTTP evidence, fix assigned findings, add notes.",
-    badgeCls: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
-  },
-  viewer: {
-    label: "Viewer",
-    shortDesc: "Read-only access to executive dashboards and security reports.",
-    badgeCls: "border-[#e4e6ec] bg-[#f9f9fb] text-[#475569]",
-  },
-};
+type SimpleRole = "admin" | "member";
 
-const PERMISSION_MATRIX: {
-  capability: string;
-  roles: Record<OrgRole, boolean>;
-}[] = [
-  {
-    capability: "Manage organization & workspace settings",
-    roles: { owner: true, manager: false, qa: false, developer: false, viewer: false },
-  },
-  {
-    capability: "Invite team members & manage roles",
-    roles: { owner: true, manager: true, qa: false, developer: false, viewer: false },
-  },
-  {
-    capability: "Add & verify authorized domains (DNS / HTTP)",
-    roles: { owner: true, manager: true, qa: false, developer: false, viewer: false },
-  },
-  {
-    capability: "Launch deterministic security scans",
-    roles: { owner: true, manager: true, qa: true, developer: false, viewer: false },
-  },
-  {
-    capability: "Assign vulnerabilities to Developers & QA",
-    roles: { owner: true, manager: true, qa: true, developer: false, viewer: false },
-  },
-  {
-    capability: "Update remediation status & engineering notes",
-    roles: { owner: true, manager: true, qa: true, developer: true, viewer: false },
-  },
-  {
-    capability: "Inspect technical evidence, cURL PoCs & exports",
-    roles: { owner: true, manager: true, qa: true, developer: true, viewer: true },
-  },
-];
+function normalizeRole(role: string): SimpleRole {
+  const r = role.toLowerCase();
+  return r === "admin" || r === "owner" ? "admin" : "member";
+}
 
 function getInitials(name: string): string {
   return (
@@ -97,41 +33,36 @@ function getInitials(name: string): string {
       .filter(Boolean)
       .slice(0, 2)
       .map((p) => p[0]?.toUpperCase())
-      .join("") || "TM"
+      .join("") || "M"
   );
 }
 
 export default function TeamPage() {
-  const [org, setOrg] = useState<Organization | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [findings, setFindings] = useState<Finding[]>([]);
-  const [rbacPolicies, setRbacPolicies] = useState<RbacPolicyRow[]>([]);
-  const [activeTab, setActiveTab] = useState<
-    "members" | "invites" | "permissions"
-  >("members");
+  const [activeTab, setActiveTab] = useState<"members" | "invites">("members");
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"all" | OrgRole>("all");
+  const [roleFilter, setRoleFilter] = useState<"all" | SimpleRole>("all");
   const [error, setError] = useState("");
 
-  // Invite modal state
+  // Add member modal state
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<OrgRole>("developer");
-  const [inviteDept, setInviteDept] = useState("");
+  const [inviteRole, setInviteRole] = useState<SimpleRole>("member");
   const [inviteError, setInviteError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
-    const [activeOrg, list, allFindings, policies] = await Promise.all([
-      apiClient.getActiveOrganization(),
+    const [u, list, allFindings] = await Promise.all([
+      apiClient.getCurrentUser(),
       apiClient.listTeamMembers(),
       apiClient.listAllFindings(),
-      apiClient.listRbacPolicies(),
     ]);
-    setOrg(activeOrg);
+    setUser(u);
     setMembers(list);
     setFindings(allFindings);
-    setRbacPolicies(policies);
   };
 
   useEffect(() => {
@@ -152,13 +83,13 @@ export default function TeamPage() {
 
   const filteredActive = useMemo(() => {
     return activeMembers.filter((m) => {
-      if (roleFilter !== "all" && m.role !== roleFilter) return false;
+      const r = normalizeRole(m.role);
+      if (roleFilter !== "all" && r !== roleFilter) return false;
       if (search.trim()) {
         const q = search.toLowerCase();
         return (
           m.name.toLowerCase().includes(q) ||
-          m.email.toLowerCase().includes(q) ||
-          (m.department ?? "").toLowerCase().includes(q)
+          m.email.toLowerCase().includes(q)
         );
       }
       return true;
@@ -168,42 +99,63 @@ export default function TeamPage() {
   const openFindingsByMember = useMemo(() => {
     const map = new Map<string, number>();
     findings.forEach((f) => {
-      if (f.assigneeId && (f.status === "open" || f.status === "in_progress")) {
+      if (
+        f.assigneeId &&
+        (f.status === "open" || f.status === "in_progress")
+      ) {
         map.set(f.assigneeId, (map.get(f.assigneeId) ?? 0) + 1);
       }
     });
     return map;
   }, [findings]);
 
+  const adminCount = activeMembers.filter(
+    (m) => normalizeRole(m.role) === "admin"
+  ).length;
+  const memberOnlyCount = activeMembers.length - adminCount;
+
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setInviteError("");
+    setSubmitting(true);
     try {
       await apiClient.inviteMember({
-        email: inviteEmail,
-        name: inviteName,
+        email: inviteEmail.trim(),
+        name: inviteName.trim() || undefined,
         role: inviteRole,
-        department: inviteDept,
       });
       setInviteName("");
       setInviteEmail("");
-      setInviteDept("");
-      setInviteRole("developer");
+      setInviteRole("member");
       setInviteOpen(false);
       setActiveTab("invites");
+      await load();
     } catch (err) {
       setInviteError(
-        err instanceof Error ? err.message : "Could not send invitation"
+        err instanceof Error ? err.message : "Could not add member"
       );
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const handleRoleChange = async (memberId: string, nextRole: OrgRole) => {
+  const handleRoleChange = async (memberId: string, nextRole: SimpleRole) => {
     setError("");
     try {
       await apiClient.updateMemberRole(memberId, nextRole);
+      await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update role");
+    }
+  };
+
+  const handleAcceptInvite = async (memberId: string) => {
+    setError("");
+    try {
+      await apiClient.acceptInvite(memberId);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not activate member");
     }
   };
 
@@ -211,6 +163,7 @@ export default function TeamPage() {
     setError("");
     try {
       await apiClient.removeMember(memberId);
+      await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not remove member");
     }
@@ -221,16 +174,11 @@ export default function TeamPage() {
       ? window.location.origin
       : "http://localhost:3000";
 
-  const managerQaCount = activeMembers.filter(
-    (m) => m.role === "manager" || m.role === "qa"
-  ).length;
-  const devCount = activeMembers.filter((m) => m.role === "developer").length;
-
   return (
     <AppShell
-      title="Team & access"
-      subtitle={`Manage members, security roles (Manager, QA, Developer), and invitations for ${org?.name ?? "your organization"}.`}
-      breadcrumb="Team"
+      title="Account members"
+      subtitle={`Add people to ${user?.name ? `${user.name}'s` : "your"} account. Choose between Admin (full account & billing control) and Member (scans, targets & reports).`}
+      breadcrumb="Members"
       actions={
         <button
           type="button"
@@ -238,43 +186,49 @@ export default function TeamPage() {
             setInviteError("");
             setInviteOpen(true);
           }}
-          className="xz-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+          className="xz-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs"
         >
           <UserPlus className="h-3.5 w-3.5" />
-          Invite member
+          Add member
         </button>
       }
     >
-      {/* Unified 4-Column Metric Strip */}
-      <section className="mb-6 grid grid-cols-2 divide-y divide-[#e4e6ec] overflow-hidden rounded-[10px] border border-[#e4e6ec] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#60646c]">
-            Active members
+      {/* 4-Column Metric Strip */}
+      <section className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="xz-panel p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
+            <span>Active members</span>
+            <Users className="h-4 w-4 text-[#8b8d98]" />
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
+          <div className="mt-2 text-2xl font-extrabold tracking-tight text-[#15191e] tabular-nums">
             {activeMembers.length}
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#60646c]">
-            Pending invites
+        <div className="xz-panel p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
+            <span>Pending invites</span>
+            <Mail className="h-4 w-4 text-[#8b8d98]" />
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
+          <div className="mt-2 text-2xl font-extrabold tracking-tight text-[#15191e] tabular-nums">
             {pendingInvites.length}
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#60646c]">
-            Managers &amp; QA
+        <div className="xz-panel p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
+            <span>Admins</span>
+            <Shield className="h-4 w-4 text-[#d95d39]" />
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
-            {managerQaCount}
+          <div className="mt-2 text-2xl font-extrabold tracking-tight text-[#15191e] tabular-nums">
+            {adminCount}
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-[#60646c]">Developers</div>
-          <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-strong)] tabular-nums">
-            {devCount}
+        <div className="xz-panel p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#60646c]">
+            <span>Members</span>
+            <UserCheck className="h-4 w-4 text-[#0e6b45]" />
+          </div>
+          <div className="mt-2 text-2xl font-extrabold tracking-tight text-[#15191e] tabular-nums">
+            {memberOnlyCount}
           </div>
         </div>
       </section>
@@ -283,16 +237,19 @@ export default function TeamPage() {
         <div className="xz-notice-danger mb-4 px-4 py-2.5 text-xs">{error}</div>
       )}
 
-      {/* Underlined Section Tabs */}
+      {/* Simple 2-Tab Navigation */}
       <div className="mb-5 flex items-center gap-6 border-b border-[#e4e6ec]">
         {[
-          { id: "members" as const, label: "Members", count: activeMembers.length },
+          {
+            id: "members" as const,
+            label: "Active members",
+            count: activeMembers.length,
+          },
           {
             id: "invites" as const,
             label: "Pending invites",
             count: pendingInvites.length,
           },
-          { id: "permissions" as const, label: "Role permissions" },
         ].map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -308,18 +265,16 @@ export default function TeamPage() {
               )}
             >
               <span>{tab.label}</span>
-              {typeof tab.count === "number" && (
-                <span
-                  className={cn(
-                    "rounded px-1.5 py-0.5 font-mono text-[10.5px]",
-                    active
-                      ? "bg-[#fcf4f1] font-semibold text-[#d95d39]"
-                      : "bg-[#f3f3f7] text-[#60646c]"
-                  )}
-                >
-                  {tab.count}
-                </span>
-              )}
+              <span
+                className={cn(
+                  "rounded px-1.5 py-0.5 font-mono text-[10.5px]",
+                  active
+                    ? "bg-[#fcf4f1] font-semibold text-[#d95d39]"
+                    : "bg-[#f3f3f7] text-[#60646c]"
+                )}
+              >
+                {tab.count}
+              </span>
             </button>
           );
         })}
@@ -333,44 +288,53 @@ export default function TeamPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8b8d98]" />
               <input
                 type="text"
-                placeholder="Search by name, email, or squad..."
+                placeholder="Search by name or email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="xz-input w-full py-1.5 pl-8 pr-3 text-xs"
               />
             </div>
 
-            <select
-              aria-label="Filter by role"
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value as "all" | OrgRole)}
-              className="xz-input px-3 py-1.5 text-xs"
-            >
-              <option value="all">All roles</option>
-              <option value="owner">Owner</option>
-              <option value="manager">Manager</option>
-              <option value="qa">QA Engineer</option>
-              <option value="developer">Developer</option>
-              <option value="viewer">Viewer</option>
-            </select>
+            <div className="inline-flex rounded-full bg-[var(--surface-sunken)] p-1 text-[11.5px] font-semibold">
+              {(["all", "admin", "member"] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRoleFilter(r)}
+                  className={cn(
+                    "rounded-full px-3 py-1 capitalize transition",
+                    roleFilter === r
+                      ? "bg-white text-[#15191e] shadow-xs"
+                      : "text-[#60646c] hover:text-[#15191e]"
+                  )}
+                >
+                  {r === "all" ? "All roles" : r}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="xz-panel overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] border-collapse text-left">
+              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
-                    <th className="px-5 py-3">Member</th>
-                    <th className="px-4 py-3">Squad / Dept</th>
-                    <th className="px-4 py-3">Role</th>
-                    <th className="px-4 py-3 text-right">Assigned open</th>
-                    <th className="px-4 py-3">Last active</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
+                  <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb]">
+                    <th className="xz-th px-5 py-3">Member</th>
+                    <th className="xz-th px-4 py-3">Role</th>
+                    <th className="xz-th px-4 py-3 text-right">
+                      Assigned findings
+                    </th>
+                    <th className="xz-th px-4 py-3">Joined</th>
+                    <th className="xz-th px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f3f3f7] text-[13px]">
+                <tbody className="divide-y divide-[var(--divider)]">
                   {filteredActive.map((m) => {
+                    const role = normalizeRole(m.role);
+                    const isSelf =
+                      user?.email?.toLowerCase() === m.email.toLowerCase();
                     const assignedCount = openFindingsByMember.get(m.id) ?? 0;
+
                     return (
                       <tr
                         key={m.id}
@@ -382,8 +346,15 @@ export default function TeamPage() {
                               {getInitials(m.name)}
                             </span>
                             <div className="min-w-0">
-                              <div className="font-semibold text-[#15191e]">
-                                {m.name}
+                              <div className="flex items-center gap-2">
+                                <span className="font-semibold text-[#15191e]">
+                                  {m.name}
+                                </span>
+                                {isSelf && (
+                                  <span className="rounded bg-[#f3f3f7] px-1.5 py-0.5 text-[10px] font-medium text-[#60646c]">
+                                    You
+                                  </span>
+                                )}
                               </div>
                               <div className="font-mono text-[11px] text-[#60646c]">
                                 {m.email}
@@ -391,58 +362,48 @@ export default function TeamPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-[#475569]">
-                          {m.department ?? "—"}
-                        </td>
+
                         <td className="px-4 py-3.5">
-                          {m.role === "owner" ? (
-                            <span
-                              className={cn(
-                                "inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold",
-                                ROLE_META.owner.badgeCls
-                              )}
-                            >
-                              Owner
+                          {isSelf ? (
+                            <span className="inline-flex items-center rounded-md border border-[#f2d6cc] bg-[#fcf4f1] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#d95d39]">
+                              Admin
                             </span>
                           ) : (
                             <select
-                              aria-label={`Change role for ${m.name}`}
-                              value={m.role}
+                              aria-label={`Role for ${m.name}`}
+                              value={role}
                               onChange={(e) =>
-                                handleRoleChange(m.id, e.target.value as OrgRole)
+                                handleRoleChange(
+                                  m.id,
+                                  e.target.value as SimpleRole
+                                )
                               }
                               className="xz-input px-2.5 py-1 text-xs font-medium"
                             >
-                              <option value="manager">Manager</option>
-                              <option value="qa">QA Engineer</option>
-                              <option value="developer">Developer</option>
-                              <option value="viewer">Viewer</option>
+                              <option value="admin">Admin</option>
+                              <option value="member">Member</option>
                             </select>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums">
-                          {assignedCount > 0 ? (
-                            <span className="rounded bg-[#fef2f2] px-2 py-0.5 font-semibold text-[#b91c1c]">
-                              {assignedCount}
-                            </span>
-                          ) : (
-                            <span className="text-[#8b8d98]">0</span>
-                          )}
+
+                        <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#15191e]">
+                          {assignedCount}
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-[11.5px] text-[#60646c]">
-                          {m.lastActiveAt
-                            ? formatRelativeTime(m.lastActiveAt)
-                            : "—"}
+
+                        <td className="px-4 py-3.5 font-mono text-[11px] text-[#60646c]">
+                          {formatRelativeTime(m.joinedAt)}
                         </td>
+
                         <td className="px-5 py-3.5 text-right">
-                          {m.role !== "owner" && (
+                          {!isSelf && (
                             <button
                               type="button"
                               onClick={() => handleRemove(m.id)}
-                              title={`Remove ${m.name}`}
-                              className="rounded-md p-1.5 text-[#8b8d98] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                              title="Remove from account"
+                              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11.5px] font-medium text-[#60646c] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
+                              Remove
                             </button>
                           )}
                         </td>
@@ -456,63 +417,41 @@ export default function TeamPage() {
         </div>
       )}
 
-      {/* TAB 2: PENDING INVITATIONS */}
+      {/* TAB 2: PENDING INVITES */}
       {activeTab === "invites" && (
         <div className="xz-panel overflow-hidden">
           {pendingInvites.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <Mail className="h-6 w-6 text-[#8b8d98]" />
-              <div className="mt-2 text-sm font-semibold text-[#15191e]">
+            <div className="px-6 py-12 text-center">
+              <p className="text-sm font-bold text-[#15191e]">
                 No pending invitations
-              </div>
-              <p className="mt-1 text-xs text-[#60646c]">
-                Invite Managers, QA engineers, or Developers to collaborate on
-                scans and findings.
               </p>
-              <button
-                type="button"
-                onClick={() => setInviteOpen(true)}
-                className="xz-btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                Invite member
-              </button>
+              <p className="mt-1 text-xs text-[#60646c]">
+                Click &ldquo;Add member&rdquo; to invite someone to your account.
+              </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#f3f3f7]">
+            <div className="divide-y divide-[var(--divider)]">
               {pendingInvites.map((inv) => {
-                const inviteUrl = `${origin}/register?invite=${inv.inviteToken ?? inv.id}&org=${org?.slug ?? "workspace"}`;
+                const inviteUrl = `${origin}/register?invite=${inv.inviteToken ?? inv.id}`;
+                const role = normalizeRole(inv.role);
                 return (
                   <div
                     key={inv.id}
-                    className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
+                    className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-xs"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-[#d1d5df] bg-[#f9f9fb] text-[11px] font-semibold text-[#60646c]">
-                        {getInitials(inv.name)}
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fcf4f1] text-[#d95d39]">
+                        <Clock className="h-4 w-4" />
                       </span>
                       <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-[#15191e]">
-                            {inv.name}
-                          </span>
-                          <span
-                            className={cn(
-                              "rounded-md border px-2 py-0.5 text-[10.5px] font-semibold",
-                              ROLE_META[inv.role].badgeCls
-                            )}
-                          >
-                            {ROLE_META[inv.role].label}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-md border border-[#fde68a] bg-[#fffbeb] px-2 py-0.5 text-[10.5px] font-medium text-[#b45309]">
-                            <Clock className="h-3 w-3" />
-                            Invited
+                        <div className="font-semibold text-[#15191e]">
+                          {inv.name}{" "}
+                          <span className="ml-1 rounded-md border border-[#e4e6ec] bg-[#f9f9fb] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#475569]">
+                            {role}
                           </span>
                         </div>
                         <div className="mt-0.5 font-mono text-[11px] text-[#60646c]">
                           {inv.email}
-                          {inv.department ? ` · ${inv.department}` : ""} · Sent{" "}
-                          {formatRelativeTime(inv.joinedAt)}
                         </div>
                       </div>
                     </div>
@@ -521,17 +460,16 @@ export default function TeamPage() {
                       <CopyButton text={inviteUrl} label="Copy invite link" />
                       <button
                         type="button"
-                        onClick={() => apiClient.acceptInvite(inv.id)}
-                        className="xz-btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] text-[#15803d]"
+                        onClick={() => handleAcceptInvite(inv.id)}
+                        className="xz-btn-secondary px-3 py-1.5 text-[11.5px] text-[#0e6b45]"
                       >
-                        <UserCheck className="h-3.5 w-3.5" />
-                        Accept (demo)
+                        Activate now
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRemove(inv.id)}
-                        title="Revoke invitation"
-                        className="rounded-md p-1.5 text-[#8b8d98] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                        className="rounded-lg p-1.5 text-[#8b8d98] hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                        title="Revoke invite"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -544,158 +482,102 @@ export default function TeamPage() {
         </div>
       )}
 
-      {/* TAB 3: ROLE PERMISSIONS MATRIX */}
-      {activeTab === "permissions" && (
-        <div className="xz-panel overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[740px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#e4e6ec] bg-[#f9f9fb] text-[11px] font-semibold uppercase tracking-wider text-[#60646c]">
-                  <th className="px-5 py-3">Capability</th>
-                  <th className="px-4 py-3 text-center">Owner</th>
-                  <th className="px-4 py-3 text-center">Manager</th>
-                  <th className="px-4 py-3 text-center">QA</th>
-                  <th className="px-4 py-3 text-center">Developer</th>
-                  <th className="px-4 py-3 text-center">Viewer</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#f3f3f7]">
-                {(rbacPolicies.length > 0 ? rbacPolicies : PERMISSION_MATRIX).map((row) => (
-                  <tr key={row.capability} className="hover:bg-[#f9f9fb]">
-                    <td className="px-5 py-3.5 font-medium text-[#15191e]">
-                      {row.capability}
-                    </td>
-                    {(
-                      ["owner", "manager", "qa", "developer", "viewer"] as const
-                    ).map((r) => (
-                      <td key={r} className="px-4 py-3.5 text-center">
-                        {row.roles[r] ? (
-                          <Check className="mx-auto h-4 w-4 text-[#16a34a]" />
-                        ) : (
-                          <Minus className="mx-auto h-3.5 w-3.5 text-[#d1d5df]" />
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* INVITE TEAM MEMBER MODAL */}
+      {/* Add Member Modal */}
       {inviteOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#15191e]/40 p-4 backdrop-blur-[1px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="invite-member-title"
-        >
-          <div
-            className="fixed inset-0"
-            onClick={() => setInviteOpen(false)}
-            aria-hidden="true"
-          />
-          <form
-            onSubmit={handleInviteSubmit}
-            className="xz-panel relative z-10 w-full max-w-lg bg-white"
-          >
-            <div className="flex items-center justify-between border-b border-[#e4e6ec] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#15191e]/45 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#e4e6ec] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#e4e6ec] bg-[#f9f9fb] px-5 py-4">
               <div>
-                <h2
-                  id="invite-member-title"
-                  className="text-sm font-semibold text-[#15191e]"
-                >
-                  Invite team member
+                <h2 className="text-[15px] font-extrabold text-[#15191e]">
+                  Add member to your account
                 </h2>
-                <p className="mt-0.5 text-xs text-[#60646c]">
-                  Add a Manager, QA Engineer, or Developer to{" "}
-                  {org?.name ?? "your organization"}.
+                <p className="text-[11.5px] text-[#60646c]">
+                  Grant shared access to your targets, scans, and reports.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}
-                className="rounded-md p-1 text-[#60646c] hover:bg-[#f3f3f7]"
+                className="rounded-lg p-1 text-[#8b8d98] hover:bg-white hover:text-[#15191e]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-4 p-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#334155]">
-                    Work email *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="dev@company.com"
-                    value={inviteEmail}
-                    onChange={(e) => setInviteEmail(e.target.value)}
-                    className="xz-input w-full px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#334155]">
-                    Full name
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Sana Tariq"
-                    value={inviteName}
-                    onChange={(e) => setInviteName(e.target.value)}
-                    className="xz-input w-full px-3 py-2 text-xs"
-                  />
-                </div>
-              </div>
-
+            <form onSubmit={handleInviteSubmit} className="space-y-4 p-5">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#334155]">
-                  Squad / Department (optional)
+                <label className="mb-1 block text-xs font-semibold text-[#15191e]">
+                  Full name
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Payments Backend, QA Automation"
-                  value={inviteDept}
-                  onChange={(e) => setInviteDept(e.target.value)}
+                  placeholder="Sara Khan"
+                  value={inviteName}
+                  onChange={(e) => setInviteName(e.target.value)}
                   className="xz-input w-full px-3 py-2 text-xs"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-medium text-[#334155]">
-                  Assign role *
+                <label className="mb-1 block text-xs font-semibold text-[#15191e]">
+                  Email address
                 </label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {(["manager", "qa", "developer", "viewer"] as const).map(
-                    (roleKey) => {
-                      const active = inviteRole === roleKey;
-                      const meta = ROLE_META[roleKey];
-                      return (
-                        <button
-                          key={roleKey}
-                          type="button"
-                          onClick={() => setInviteRole(roleKey)}
+                <input
+                  required
+                  type="email"
+                  placeholder="member@company.com"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  className="xz-input w-full px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">
+                  Role
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      {
+                        id: "member" as const,
+                        label: "Member",
+                        desc: "Run scans, view targets & triage findings",
+                      },
+                      {
+                        id: "admin" as const,
+                        label: "Admin",
+                        desc: "Full access including members & billing",
+                      },
+                    ] as const
+                  ).map((opt) => {
+                    const active = inviteRole === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setInviteRole(opt.id)}
+                        className={cn(
+                          "rounded-xl border p-3 text-left transition",
+                          active
+                            ? "border-[#d95d39] bg-[#fcf4f1]"
+                            : "border-[#e4e6ec] bg-white hover:border-[#d1d5df]"
+                        )}
+                      >
+                        <div
                           className={cn(
-                            "rounded-lg border p-3 text-left transition",
-                            active
-                              ? "border-[#d95d39] bg-[#fcf4f1]"
-                              : "border-[#e4e6ec] bg-white hover:border-[#d1d5df]"
+                            "text-xs font-bold",
+                            active ? "text-[#d95d39]" : "text-[#15191e]"
                           )}
                         >
-                          <div className="text-xs font-semibold text-[#15191e]">
-                            {meta.label}
-                          </div>
-                          <div className="mt-0.5 text-[11px] leading-snug text-[#60646c]">
-                            {meta.shortDesc}
-                          </div>
-                        </button>
-                      );
-                    }
-                  )}
+                          {opt.label}
+                        </div>
+                        <div className="mt-0.5 text-[11px] leading-snug text-[#60646c]">
+                          {opt.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -704,25 +586,25 @@ export default function TeamPage() {
                   {inviteError}
                 </div>
               )}
-            </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-[#e4e6ec] bg-[#f9f9fb] px-6 py-3.5">
-              <button
-                type="button"
-                onClick={() => setInviteOpen(false)}
-                className="xz-btn-secondary px-3.5 py-1.5 text-xs"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="xz-btn inline-flex items-center gap-1.5 px-4 py-1.5 text-xs"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                Send invitation
-              </button>
-            </div>
-          </form>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setInviteOpen(false)}
+                  className="xz-btn-secondary px-4 py-2 text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="xz-btn px-4 py-2 text-xs"
+                >
+                  {submitting ? "Adding..." : "Add member"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </AppShell>

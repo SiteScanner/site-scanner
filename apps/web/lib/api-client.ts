@@ -1,9 +1,15 @@
 import { APP_CONFIG } from "./config";
 import { mockStore } from "./mock-store";
 import type {
+  AdminBillingOverview,
+  AdminOverview,
+  AdminUserAccount,
+  AiProviderConfig,
   AuditLogEntry,
   AuthUser,
+  BillingCoupon,
   BillingInvoice,
+  BillingPlan,
   BillingProfile,
   BlockedPattern,
   CoverageEntry,
@@ -100,6 +106,81 @@ export const apiClient = {
     );
     setStoredToken(res.access_token);
     return res.user;
+  },
+
+  async register(input: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<AuthUser> {
+    if (APP_CONFIG.useMock) return mockStore.getUser();
+    const res = await httpJson<{ access_token: string; user: AuthUser }>(
+      "/auth/register",
+      { method: "POST", body: JSON.stringify(input) }
+    );
+    setStoredToken(res.access_token);
+    return res.user;
+  },
+
+  async registerWithPlanCheckout(input: {
+    name: string;
+    email: string;
+    password: string;
+    planId: string;
+    billingCycle: "monthly" | "annual";
+    couponCode?: string;
+    originUrl?: string;
+  }): Promise<
+    | { requiresCheckout: false; user: AuthUser }
+    | { requiresCheckout: true; sessionId: string; checkoutUrl: string }
+  > {
+    const res = await httpJson<{
+      requiresCheckout: boolean;
+      access_token?: string;
+      user?: AuthUser;
+      sessionId?: string;
+      checkoutUrl?: string;
+    }>("/auth/register-checkout", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    if (!res.requiresCheckout && res.access_token && res.user) {
+      setStoredToken(res.access_token);
+      return { requiresCheckout: false, user: res.user };
+    }
+    return {
+      requiresCheckout: true,
+      sessionId: res.sessionId || "",
+      checkoutUrl: res.checkoutUrl || "",
+    };
+  },
+
+  async completePaidRegistration(sessionId: string): Promise<{
+    user: AuthUser;
+    planName: string;
+  }> {
+    const res = await httpJson<{
+      access_token: string;
+      user: AuthUser;
+      planName: string;
+    }>("/auth/register-complete", {
+      method: "POST",
+      body: JSON.stringify({ sessionId }),
+    });
+    setStoredToken(res.access_token);
+    return { user: res.user, planName: res.planName };
+  },
+
+  async confirmStripeCheckoutUpgrade(sessionId: string): Promise<{
+    confirmed: boolean;
+    planTier: string;
+    billingCycle: string;
+    amountUsd: number;
+  }> {
+    return httpJson("/billing/checkout/confirm", {
+      method: "POST",
+      body: JSON.stringify({ sessionId }),
+    });
   },
 
   async logout(): Promise<void> {
@@ -341,6 +422,299 @@ export const apiClient = {
   async listAuditLogs(): Promise<AuditLogEntry[]> {
     if (APP_CONFIG.useMock) return mockStore.listAuditLogs();
     return httpJson<AuditLogEntry[]>("/admin/audit-logs");
+  },
+
+  async getAdminOverview(): Promise<AdminOverview> {
+    if (APP_CONFIG.useMock) {
+      const orgs = mockStore.listOrganizations();
+      const scans = mockStore.listScans();
+      const mods = mockStore.listGlobalModules();
+      const blocks = mockStore.listBlockedPatterns();
+      const logs = mockStore.listAuditLogs();
+      const members = mockStore.listAllMembers();
+      return {
+        totalUsers: orgs.length,
+        activeUsers: orgs.filter((o) => o.status !== "suspended").length,
+        suspendedUsers: orgs.filter((o) => o.status === "suspended").length,
+        totalMembers: members.length,
+        totalTargets: mockStore.listTargets().length,
+        totalFindings: mockStore.listAllFindings().length,
+        totalScans: scans.length,
+        runningScans: scans.filter((s) => s.status === "running").length,
+        completedScans: scans.filter((s) => s.status === "completed").length,
+        failedScans: scans.filter((s) => s.status === "failed" || s.status === "cancelled").length,
+        enabledModules: mods.filter((m) => m.enabled).length,
+        totalModules: mods.length,
+        blockedPatternsCount: blocks.length,
+        totalAuditLogs: logs.length,
+        criticalAuditLogs: logs.filter((l) => l.severity === "critical").length,
+        realMrrUsd: orgs.reduce((acc, o) => acc + (o.planTier === "Enterprise" ? 299 : o.planTier === "Pro" ? 49 : 0), 0),
+        planMix: {
+          Starter: orgs.filter((o) => o.planTier === "Starter").length,
+          Pro: orgs.filter((o) => o.planTier === "Pro").length,
+          Enterprise: orgs.filter((o) => o.planTier === "Enterprise").length,
+        },
+        activitySeries: [],
+        runtime: {
+          host: "mock-sandbox",
+          os: "Browser Mock",
+          pythonVersion: "3.12",
+          pid: 0,
+          uptimeSec: 0,
+          activeScanJobs: scans.filter((s) => s.status === "running").length,
+          dbEngine: "MockStore",
+          status: "Online",
+        },
+      };
+    }
+    return httpJson<AdminOverview>("/admin/overview");
+  },
+
+  async listAdminUsers(): Promise<AdminUserAccount[]> {
+    if (APP_CONFIG.useMock) {
+      const orgs = mockStore.listOrganizations();
+      const members = mockStore.listAllMembers();
+      return orgs.map((o) => {
+        const m = members.filter((x) => x.orgId === o.id);
+        return {
+          id: o.id,
+          name: o.name,
+          email: m[0]?.email ?? `${o.slug}@example.com`,
+          accountId: o.id,
+          planTier: o.planTier,
+          status: o.status === "suspended" ? "suspended" : "active",
+          isSuperAdmin: false,
+          membersCount: m.length,
+          members: m,
+          targetsCount: 0,
+          scansCount: 0,
+          createdAt: o.createdAt,
+        };
+      });
+    }
+    return httpJson<AdminUserAccount[]>("/admin/users");
+  },
+
+  async setAdminUserStatus(
+    userId: string,
+    status: "active" | "suspended"
+  ): Promise<{ id: string; status: "active" | "suspended" }> {
+    if (APP_CONFIG.useMock) {
+      await mockStore.setOrganizationStatus(userId, status);
+      return { id: userId, status };
+    }
+    return httpJson<{ id: string; status: "active" | "suspended" }>(
+      `/admin/users/${userId}/status`,
+      { method: "PATCH", body: JSON.stringify({ status }) }
+    );
+  },
+
+  async setAdminUserPlan(
+    userId: string,
+    planTier: PlanTier
+  ): Promise<{ id: string; planTier: PlanTier }> {
+    if (APP_CONFIG.useMock) {
+      await mockStore.overrideOrgPlan(userId, planTier);
+      return { id: userId, planTier };
+    }
+    return httpJson<{ id: string; planTier: PlanTier }>(
+      `/admin/users/${userId}/plan`,
+      { method: "PATCH", body: JSON.stringify({ planTier }) }
+    );
+  },
+
+  async toggleAdminUserSuperAdmin(
+    userId: string,
+    isSuperAdmin: boolean
+  ): Promise<{ id: string; isSuperAdmin: boolean }> {
+    if (APP_CONFIG.useMock) {
+      return { id: userId, isSuperAdmin };
+    }
+    return httpJson<{ id: string; isSuperAdmin: boolean }>(
+      `/admin/users/${userId}/super-admin`,
+      { method: "PATCH", body: JSON.stringify({ isSuperAdmin }) }
+    );
+  },
+
+  // --- Stripe-Backed Admin Billing & Coupons ---
+
+  async getAdminBillingOverview(): Promise<AdminBillingOverview> {
+    return httpJson<AdminBillingOverview>("/admin/billing/overview");
+  },
+
+  async createAdminBillingPlan(input: {
+    name: string;
+    description: string;
+    monthlyPriceUsd: number;
+    annualPriceUsd: number;
+    maxDomains: number;
+    maxMembers: number;
+    maxScansPerMonth: number;
+    aiAuditEnabled: boolean;
+    features: string[];
+    isActive: boolean;
+    isPopular: boolean;
+    sortOrder?: number;
+    syncToStripe?: boolean;
+  }): Promise<BillingPlan> {
+    return httpJson<BillingPlan>("/admin/billing/plans", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async updateAdminBillingPlan(
+    planId: string,
+    input: {
+      name: string;
+      description: string;
+      monthlyPriceUsd: number;
+      annualPriceUsd: number;
+      maxDomains: number;
+      maxMembers: number;
+      maxScansPerMonth: number;
+      aiAuditEnabled: boolean;
+      features: string[];
+      isActive: boolean;
+      isPopular: boolean;
+      sortOrder?: number;
+      syncToStripe?: boolean;
+    }
+  ): Promise<BillingPlan> {
+    return httpJson<BillingPlan>(`/admin/billing/plans/${planId}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async deleteAdminBillingPlan(planId: string): Promise<{ deleted: boolean }> {
+    return httpJson<{ deleted: boolean }>(`/admin/billing/plans/${planId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async createAdminBillingCoupon(input: {
+    code: string;
+    name: string;
+    discountType: "percent" | "amount";
+    percentOff?: number | null;
+    amountOffUsd?: number | null;
+    duration: "once" | "repeating" | "forever";
+    durationInMonths?: number | null;
+    maxRedemptions?: number | null;
+    expiresAt?: string | null;
+    syncToStripe?: boolean;
+  }): Promise<BillingCoupon> {
+    return httpJson<BillingCoupon>("/admin/billing/coupons", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async toggleAdminBillingCoupon(
+    couponId: string,
+    isActive: boolean
+  ): Promise<BillingCoupon> {
+    return httpJson<BillingCoupon>(`/admin/billing/coupons/${couponId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ isActive }),
+    });
+  },
+
+  async deleteAdminBillingCoupon(
+    couponId: string
+  ): Promise<{ deleted: boolean }> {
+    return httpJson<{ deleted: boolean }>(`/admin/billing/coupons/${couponId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async syncStripeCatalog(): Promise<{
+    pushedPlans: number;
+    pulledPlans: number;
+    pulledCoupons: number;
+  }> {
+    return httpJson("/admin/billing/sync", { method: "POST" });
+  },
+
+  async listPublicBillingPlans(): Promise<BillingPlan[]> {
+    return httpJson<BillingPlan[]>("/billing/plans");
+  },
+
+  async validateBillingCoupon(
+    code: string,
+    amountUsd?: number
+  ): Promise<{
+    valid: boolean;
+    coupon: BillingCoupon;
+    discountUsd: number;
+    finalAmountUsd: number;
+  }> {
+    return httpJson("/billing/coupons/validate", {
+      method: "POST",
+      body: JSON.stringify({ code, amountUsd }),
+    });
+  },
+
+  async createStripeCheckout(input: {
+    planId: string;
+    billingCycle: "monthly" | "annual";
+    couponCode?: string;
+    successUrl?: string;
+    cancelUrl?: string;
+  }): Promise<{ sessionId: string; checkoutUrl: string }> {
+    return httpJson("/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  // --- Super Admin AI Provider Integrations ---
+
+  async listAiProviders(): Promise<AiProviderConfig[]> {
+    return httpJson<AiProviderConfig[]>("/admin/ai-providers");
+  },
+
+  async updateAiProvider(
+    provider: "gemini" | "openai" | "claude",
+    input: {
+      apiKey?: string;
+      defaultModel?: string;
+      isEnabled?: boolean;
+      setActive?: boolean;
+    }
+  ): Promise<AiProviderConfig> {
+    return httpJson<AiProviderConfig>(`/admin/ai-providers/${provider}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async testAiProvider(
+    provider: "gemini" | "openai" | "claude",
+    input?: { apiKey?: string; defaultModel?: string }
+  ): Promise<{ ok: boolean; message: string; provider: AiProviderConfig }> {
+    return httpJson(`/admin/ai-providers/${provider}/test`, {
+      method: "POST",
+      body: JSON.stringify(input ?? {}),
+    });
+  },
+
+  async activateAiProvider(
+    provider: "gemini" | "openai" | "claude"
+  ): Promise<AiProviderConfig> {
+    return httpJson<AiProviderConfig>(
+      `/admin/ai-providers/${provider}/activate`,
+      { method: "POST" }
+    );
+  },
+
+  async disconnectAiProvider(
+    provider: "gemini" | "openai" | "claude"
+  ): Promise<AiProviderConfig> {
+    return httpJson<AiProviderConfig>(`/admin/ai-providers/${provider}/key`, {
+      method: "DELETE",
+    });
   },
 
   async getSettings(): Promise<WorkspaceSettings> {

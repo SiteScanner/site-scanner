@@ -215,7 +215,7 @@ export function AppShell({
     },
     {
       href: "/team",
-      label: "Team",
+      label: "Members",
       icon: Users,
       count: memberCount > 0 ? memberCount : undefined,
     },
@@ -282,111 +282,22 @@ export function AppShell({
           )}
         </div>
 
-        {/* Multi-Tenant Organization Switcher */}
+        {/* Single-Account Identity Card (Organizations removed) */}
         {!sidebarCollapsed && (
-          <div ref={orgMenuRef} className="relative border-b border-[#f3f3f7] px-3 py-3">
-            <button
-              type="button"
-              onClick={() => setOrgMenuOpen((v) => !v)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] px-2.5 py-2 text-left transition hover:border-[#d1d5df] hover:bg-white"
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#15191e] text-[10px] font-bold text-white">
-                  {(activeOrg?.name ?? "WS").slice(0, 2).toUpperCase()}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-[#15191e]">
-                    {activeOrg?.name ?? "Workspace"}
-                  </div>
-                  <div className="truncate text-[10px] text-[#60646c]">
-                    {activeOrg?.planTier ?? "Pro"} · Organization
-                  </div>
+          <div className="border-b border-[#f3f3f7] px-3 py-3">
+            <div className="flex items-center gap-2.5 rounded-lg border border-[#e4e6ec] bg-[#f9f9fb] px-2.5 py-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#15191e] text-[10px] font-bold text-white">
+                {userInitials}
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-xs font-semibold text-[#15191e]">
+                  {user?.name ?? "My Account"}
+                </div>
+                <div className="truncate text-[10px] text-[#60646c]">
+                  {activeOrg?.planTier ?? user?.planTier ?? "Pro"} Plan · Account
                 </div>
               </div>
-              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#8b8d98]" />
-            </button>
-
-            <AnimatePresence>
-              {orgMenuOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 4, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                  transition={{ duration: 0.14 }}
-                  className="absolute left-3 right-3 top-[58px] z-50 overflow-hidden rounded-xl border border-[#e4e6ec] bg-white shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)]"
-                >
-                  <div className="border-b border-[#f3f3f7] px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#8b8d98]">
-                    Switch organization
-                  </div>
-                  <div className="max-h-48 overflow-y-auto p-1">
-                    {orgs.map((o) => {
-                      const isCurrent = o.id === activeOrg?.id;
-                      return (
-                        <button
-                          key={o.id}
-                          type="button"
-                          onClick={async () => {
-                            await apiClient.switchOrganization(o.id);
-                            setOrgMenuOpen(false);
-                          }}
-                          className={cn(
-                            "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition",
-                            isCurrent
-                              ? "bg-[#fcf4f1] font-semibold text-[#d95d39]"
-                              : "text-[#334155] hover:bg-[#f9f9fb]"
-                          )}
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <Building2 className="h-3.5 w-3.5 shrink-0" />
-                            <span className="truncate">{o.name}</span>
-                          </span>
-                          {isCurrent && <Check className="h-3.5 w-3.5 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="border-t border-[#f3f3f7] p-1.5">
-                    {creatingOrg ? (
-                      <form onSubmit={handleCreateOrg} className="space-y-1.5 p-1">
-                        <input
-                          autoFocus
-                          type="text"
-                          placeholder="Company name..."
-                          value={newOrgName}
-                          onChange={(e) => setNewOrgName(e.target.value)}
-                          className="xz-input w-full px-2.5 py-1.5 text-xs"
-                        />
-                        <div className="flex justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setCreatingOrg(false)}
-                            className="xz-btn-secondary px-2 py-1 text-[11px]"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="submit"
-                            className="xz-btn px-2.5 py-1 text-[11px]"
-                          >
-                            Create
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setCreatingOrg(true)}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#d95d39] transition hover:bg-[#fcf4f1]"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        New organization
-                      </button>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            </div>
           </div>
         )}
 
@@ -605,7 +516,7 @@ export function AppShell({
                       </div>
                       <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[#f9f9fb] px-2 py-0.5 text-[10.5px] font-medium text-[#475569] ring-1 ring-[#e4e6ec]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
-                        {activeOrg?.name ?? "Workspace"} · Owner
+                        {activeOrg?.planTier ?? user?.planTier ?? "Pro"} Plan · Admin
                       </div>
                     </div>
 
@@ -635,7 +546,7 @@ export function AppShell({
                         className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-[#334155] transition hover:bg-[#f9f9fb] hover:text-[#15191e]"
                       >
                         <Users className="h-3.5 w-3.5 text-[#60646c]" />
-                        Team &amp; roles
+                        Account members
                       </Link>
                       <Link
                         href="/billing"
@@ -673,15 +584,17 @@ export function AppShell({
                     </div>
 
                     <div className="border-t border-[#f3f3f7] p-1.5">
-                      <Link
-                        href="/admin"
-                        role="menuitem"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="mb-1 flex items-center gap-2.5 rounded-lg bg-[#fcf4f1] px-2.5 py-2 text-xs font-semibold text-[#3730a3] transition hover:bg-[#e0e7ff]"
-                      >
-                        <Shield className="h-3.5 w-3.5" />
-                        Platform Super Admin
-                      </Link>
+                      {user?.isSuperAdmin && (
+                        <Link
+                          href="/admin"
+                          role="menuitem"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="mb-1 flex items-center gap-2.5 rounded-lg bg-[#fcf4f1] px-2.5 py-2 text-xs font-semibold text-[#d95d39] ring-1 ring-[#f2d6cc] transition hover:bg-[#f9e8e2]"
+                        >
+                          <Shield className="h-3.5 w-3.5" />
+                          Platform Super Admin
+                        </Link>
+                      )}
                       <Link
                         href="/login"
                         role="menuitem"

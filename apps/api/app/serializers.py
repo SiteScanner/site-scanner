@@ -1,7 +1,10 @@
 from datetime import datetime
 from .models import (
+    AiProviderConfigModel,
     AuditLogModel,
+    BillingCouponModel,
     BillingInvoiceModel,
+    BillingPlanModel,
     BillingProfileModel,
     BlockedPatternModel,
     CoverageEntryModel,
@@ -25,14 +28,13 @@ def _iso(dt: datetime | None) -> str | None:
     return dt.isoformat() if dt else None
 
 
-def serialize_user(u: UserModel, plan_tier: str = "Pro") -> dict:
+def serialize_user(u: UserModel, plan_tier: str = "Pro", account_role: str = "admin") -> dict:
     return {
         "id": u.id,
         "name": u.name,
         "email": u.email,
         "planTier": plan_tier,
-        "activeOrgId": u.active_org_id,
-        "role": "owner",
+        "role": account_role,
         "isSuperAdmin": u.is_super_admin,
     }
 
@@ -307,4 +309,123 @@ def serialize_performance(p: PerformanceMetricModel) -> dict:
         "throughputRps": p.throughput_rps,
         "isBottleneck": p.is_bottleneck,
         "recommendation": p.recommendation,
+    }
+
+
+def serialize_public_billing_plan(p: BillingPlanModel) -> dict:
+    """Customer-safe plan serializer: strips all internal Stripe product/price IDs."""
+    return {
+        "id": p.id,
+        "name": p.name,
+        "slug": p.slug,
+        "description": p.description,
+        "monthlyPriceUsd": p.monthly_price_usd,
+        "annualPriceUsd": p.annual_price_usd,
+        "maxDomains": p.max_domains,
+        "maxMembers": p.max_members,
+        "maxScansPerMonth": p.max_scans_per_month,
+        "aiAuditEnabled": p.ai_audit_enabled,
+        "features": p.features_json or [],
+        "stripeProductId": None,
+        "stripeMonthlyPriceId": None,
+        "stripeAnnualPriceId": None,
+        "isActive": p.is_active,
+        "isPopular": p.is_popular,
+        "sortOrder": p.sort_order,
+        "createdAt": None,
+        "updatedAt": None,
+    }
+
+
+def serialize_public_billing_coupon(c: BillingCouponModel) -> dict:
+    """Customer-safe coupon serializer: strips internal Stripe IDs and redemption stats."""
+    return {
+        "id": c.id,
+        "code": c.code,
+        "name": c.name,
+        "discountType": c.discount_type,
+        "percentOff": c.percent_off,
+        "amountOffUsd": c.amount_off_usd,
+        "duration": c.duration,
+        "durationInMonths": c.duration_in_months,
+        "maxRedemptions": None,
+        "timesRedeemed": 0,
+        "expiresAt": _iso(c.expires_at),
+        "stripeCouponId": None,
+        "stripePromoCodeId": None,
+        "isActive": c.is_active,
+        "createdAt": None,
+    }
+
+
+def serialize_billing_plan(p: BillingPlanModel) -> dict:
+    return {
+        "id": p.id,
+        "name": p.name,
+        "slug": p.slug,
+        "description": p.description,
+        "monthlyPriceUsd": p.monthly_price_usd,
+        "annualPriceUsd": p.annual_price_usd,
+        "maxDomains": p.max_domains,
+        "maxMembers": p.max_members,
+        "maxScansPerMonth": p.max_scans_per_month,
+        "aiAuditEnabled": p.ai_audit_enabled,
+        "features": p.features_json or [],
+        "stripeProductId": p.stripe_product_id,
+        "stripeMonthlyPriceId": p.stripe_monthly_price_id,
+        "stripeAnnualPriceId": p.stripe_annual_price_id,
+        "isActive": p.is_active,
+        "isPopular": p.is_popular,
+        "sortOrder": p.sort_order,
+        "createdAt": _iso(p.created_at),
+        "updatedAt": _iso(p.updated_at),
+    }
+
+
+def serialize_billing_coupon(c: BillingCouponModel) -> dict:
+    return {
+        "id": c.id,
+        "code": c.code,
+        "name": c.name,
+        "discountType": c.discount_type,
+        "percentOff": c.percent_off,
+        "amountOffUsd": c.amount_off_usd,
+        "duration": c.duration,
+        "durationInMonths": c.duration_in_months,
+        "maxRedemptions": c.max_redemptions,
+        "timesRedeemed": c.times_redeemed,
+        "expiresAt": _iso(c.expires_at),
+        "stripeCouponId": c.stripe_coupon_id,
+        "stripePromoCodeId": c.stripe_promo_code_id,
+        "isActive": c.is_active,
+        "createdAt": _iso(c.created_at),
+    }
+
+
+def _mask_secret(secret: str | None) -> str | None:
+    s = (secret or "").strip()
+    if not s:
+        return None
+    if len(s) <= 8:
+        return "•" * len(s)
+    return f"{s[:6]}••••••{s[-4:]}"
+
+
+def serialize_ai_provider(p: AiProviderConfigModel, env_fallback_key: str = "") -> dict:
+    effective_key = (p.api_key or "").strip() or (env_fallback_key or "").strip()
+    source = "admin_db" if (p.api_key or "").strip() else ("env" if (env_fallback_key or "").strip() else "none")
+    return {
+        "provider": p.provider,
+        "displayName": p.display_name,
+        "isConfigured": bool(effective_key),
+        "keySource": source,
+        "maskedApiKey": _mask_secret(effective_key),
+        "defaultModel": p.default_model,
+        "availableModels": p.available_models_json or [],
+        "isActive": p.is_active,
+        "isEnabled": p.is_enabled,
+        "lastTestedAt": _iso(p.last_tested_at),
+        "lastTestStatus": p.last_test_status,
+        "lastTestMessage": p.last_test_message,
+        "updatedAt": _iso(p.updated_at),
     }

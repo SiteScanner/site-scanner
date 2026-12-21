@@ -14,7 +14,9 @@ import { apiClient } from "@/lib/api-client";
 import { downloadTextFile } from "@/lib/export-utils";
 import { subscribeMockStore } from "@/lib/mock-store";
 import type {
+  BillingCoupon,
   BillingInvoice,
+  BillingPlan,
   BillingProfile,
   Organization,
   PlanTier,
@@ -81,14 +83,19 @@ export default function BillingPage() {
   const [org, setOrg] = useState<Organization | null>(null);
   const [billing, setBilling] = useState<BillingProfile | null>(null);
   const [invoices, setInvoices] = useState<BillingInvoice[]>([]);
+  const [dynamicPlans, setDynamicPlans] = useState<BillingPlan[]>([]);
   const [domainsUsed, setDomainsUsed] = useState(0);
   const [seatsUsed, setSeatsUsed] = useState(0);
 
-  // Plan modal
+  // Plan modal & Promo Code
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [selectedCycle, setSelectedCycle] = useState<"monthly" | "annual">(
     "monthly"
   );
+  const [promoCodeInput, setPromoCodeInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<BillingCoupon | null>(null);
+  const [promoError, setPromoError] = useState("");
+  const [checkoutBusyId, setCheckoutBusyId] = useState<string | null>(null);
 
   // Payment card edit
   const [editingCard, setEditingCard] = useState(false);
@@ -104,16 +111,19 @@ export default function BillingPage() {
   const [savedDetails, setSavedDetails] = useState(false);
 
   const load = async () => {
-    const [activeOrg, profile, invList, targets, members] = await Promise.all([
-      apiClient.getActiveOrganization(),
-      apiClient.getBillingProfile(),
-      apiClient.listInvoices(),
-      apiClient.listTargets(),
-      apiClient.listTeamMembers(),
-    ]);
+    const [activeOrg, profile, invList, targets, members, pubPlans] =
+      await Promise.all([
+        apiClient.getActiveOrganization(),
+        apiClient.getBillingProfile(),
+        apiClient.listInvoices(),
+        apiClient.listTargets(),
+        apiClient.listTeamMembers(),
+        apiClient.listPublicBillingPlans().catch(() => [] as BillingPlan[]),
+      ]);
     setOrg(activeOrg);
     setBilling(profile);
     setInvoices(invList);
+    setDynamicPlans(pubPlans);
     setDomainsUsed(targets.length);
     setSeatsUsed(members.filter((m) => m.status === "active").length);
     setSelectedCycle(profile.billingCycle);
@@ -126,7 +136,24 @@ export default function BillingPage() {
   };
 
   useEffect(() => {
-    load();
+    const syncAndConfirm = async () => {
+      if (typeof window !== "undefined") {
+        const sp = new URLSearchParams(window.location.search);
+        const sid = sp.get("session_id");
+        if (sp.get("checkout") === "success" && sid) {
+          try {
+            await apiClient.confirmStripeCheckoutUpgrade(sid);
+            setSavedDetails(true);
+            setTimeout(() => setSavedDetails(false), 3500);
+            window.history.replaceState({}, "", "/billing");
+          } catch {
+            // ignore duplicate confirmation
+          }
+        }
+      }
+      await load();
+    };
+    syncAndConfirm();
     return subscribeMockStore(() => {
       load();
     });
@@ -134,7 +161,21 @@ export default function BillingPage() {
 
   if (!billing || !org) return null;
 
-  const spec = PLAN_SPECS[billing.planTier];
+  const matchedDynamicPlan = dynamicPlans.find(
+    (p) => p.name.toLowerCase() === billing.planTier.toLowerCase()
+  );
+  const fallbackSpec = PLAN_SPECS[billing.planTier] ?? PLAN_SPECS.Starter;
+  const spec = matchedDynamicPlan
+    ? {
+        monthlyUsd: matchedDynamicPlan.monthlyPriceUsd,
+        annualUsd: matchedDynamicPlan.annualPriceUsd,
+        maxDomains: matchedDynamicPlan.maxDomains,
+        maxSeats: matchedDynamicPlan.maxMembers,
+        maxScans: matchedDynamicPlan.maxScansPerMonth,
+        summary: matchedDynamicPlan.description,
+        features: matchedDynamicPlan.features,
+      }
+    : fallbackSpec;
   const currentPrice =
     billing.billingCycle === "annual" ? spec.annualUsd : spec.monthlyUsd;
 
@@ -144,6 +185,60 @@ export default function BillingPage() {
       billingCycle: selectedCycle,
     });
     setPlanModalOpen(false);
+    await load();
+  };
+
+  const handleApplyPromo = async () => {
+    setPromoError("");
+    if (!promoCodeInput.trim()) return;
+    try {
+      const res = await apiClient.validateBillingCoupon(promoCodeInput.trim());
+      setAppliedCoupon(res.coupon);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setPromoError(
+        err instanceof Error ? err.message : "Invalid promo code"
+      );
+    }
+  };
+
+  const handleDynamicPlanCheckout = async (plan: BillingPlan) => {
+    const price =
+      selectedCycle === "annual" ? plan.annualPriceUsd : plan.monthlyPriceUsd;
+    if (price <= 0) {
+      await handlePlanSelect(
+        (plan.name === "Starter" ||
+        plan.name === "Pro" ||
+        plan.name === "Enterprise"
+          ? plan.name
+          : "Starter") as PlanTier
+      );
+      return;
+    }
+    setCheckoutBusyId(plan.id);
+    setPromoError("");
+    try {
+      const origin =
+        typeof window !== "undefined"
+          ? window.location.origin
+          : "http://localhost:3000";
+      const res = await apiClient.createStripeCheckout({
+        planId: plan.id,
+        billingCycle: selectedCycle,
+        couponCode: appliedCoupon?.code,
+        successUrl: `${origin}/billing?checkout=success`,
+        cancelUrl: `${origin}/billing?checkout=cancelled`,
+      });
+      if (res.checkoutUrl) {
+        window.location.href = res.checkoutUrl;
+      }
+    } catch (err) {
+      setPromoError(
+        err instanceof Error ? err.message : "Could not start secure checkout"
+      );
+    } finally {
+      setCheckoutBusyId(null);
+    }
   };
 
   const handleSaveCard = async (e: React.FormEvent) => {
@@ -534,7 +629,7 @@ export default function BillingPage() {
               {/* Right: Stripe Tokenized Card + Billing Details Form */}
               <div className="space-y-3.5 md:col-span-6">
                 <div className="rounded-lg border border-[#f2d6cc] bg-[#fcf4f1] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#1e3a8a]">
-                  Tokenized directly via <strong>Stripe (PCI-DSS Level 1)</strong>.
+                  Tokenized directly via <strong>PCI-DSS Level 1 Encrypted Vault</strong>.
                   Full card numbers &amp; CVV are never stored in SentinelScan
                   databases.
                 </div>
@@ -695,17 +790,96 @@ export default function BillingPage() {
               </div>
             </div>
 
+            {/* Promo Code Bar */}
+            <div className="border-b border-[#e4e6ec] bg-[#f9f9fb] px-6 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Have a promo code? (e.g. LAUNCH30)"
+                    value={promoCodeInput}
+                    onChange={(e) =>
+                      setPromoCodeInput(e.target.value.toUpperCase())
+                    }
+                    className="xz-input w-56 px-3 py-1.5 font-mono text-xs uppercase"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyPromo}
+                    className="xz-btn-secondary px-3 py-1.5 text-xs"
+                  >
+                    Apply code
+                  </button>
+                </div>
+                {appliedCoupon && (
+                  <span className="rounded-full border border-[#bbf7d0] bg-[#ebf9f2] px-3 py-1 font-mono text-[11px] font-semibold text-[#0e6b45]">
+                    ✓ {appliedCoupon.code} applied (
+                    {appliedCoupon.discountType === "amount"
+                      ? `$${appliedCoupon.amountOffUsd} off`
+                      : `${appliedCoupon.percentOff}% off`}
+                    )
+                  </span>
+                )}
+                {promoError && (
+                  <span className="text-xs font-medium text-[#b91c1c]">
+                    {promoError}
+                  </span>
+                )}
+              </div>
+            </div>
+
             <div className="grid gap-4 p-6 md:grid-cols-3">
-              {(["Starter", "Pro", "Enterprise"] as const).map((tier) => {
-                const p = PLAN_SPECS[tier];
+              {(dynamicPlans.length > 0
+                ? dynamicPlans
+                : (["Starter", "Pro", "Enterprise"] as const).map((tier) => ({
+                    id: `fallback_${tier.toLowerCase()}`,
+                    name: tier,
+                    slug: tier.toLowerCase(),
+                    description: PLAN_SPECS[tier].summary,
+                    monthlyPriceUsd: PLAN_SPECS[tier].monthlyUsd,
+                    annualPriceUsd: PLAN_SPECS[tier].annualUsd,
+                    maxDomains: PLAN_SPECS[tier].maxDomains,
+                    maxMembers: PLAN_SPECS[tier].maxSeats,
+                    maxScansPerMonth: PLAN_SPECS[tier].maxScans,
+                    aiAuditEnabled: tier !== "Starter",
+                    features: PLAN_SPECS[tier].features,
+                    stripeProductId: null,
+                    stripeMonthlyPriceId: null,
+                    stripeAnnualPriceId: null,
+                    isActive: true,
+                    isPopular: tier === "Pro",
+                    sortOrder: 0,
+                    createdAt: null,
+                    updatedAt: null,
+                  }))
+              ).map((p) => {
                 const isCurrent =
-                  billing.planTier === tier &&
+                  billing.planTier === p.name &&
                   billing.billingCycle === selectedCycle;
-                const price =
-                  selectedCycle === "annual" ? p.annualUsd : p.monthlyUsd;
+                const basePrice =
+                  selectedCycle === "annual"
+                    ? p.annualPriceUsd
+                    : p.monthlyPriceUsd;
+                const discountedPrice =
+                  appliedCoupon && basePrice > 0
+                    ? appliedCoupon.discountType === "amount"
+                      ? Math.max(
+                          0,
+                          basePrice - (appliedCoupon.amountOffUsd ?? 0)
+                        )
+                      : Math.max(
+                          0,
+                          Math.round(
+                            basePrice *
+                              (1 - (appliedCoupon.percentOff ?? 0) / 100) *
+                              100
+                          ) / 100
+                        )
+                    : basePrice;
+
                 return (
                   <div
-                    key={tier}
+                    key={p.id}
                     className={cn(
                       "flex flex-col justify-between rounded-xl border p-5",
                       isCurrent
@@ -716,25 +890,34 @@ export default function BillingPage() {
                     <div>
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-bold text-[#15191e]">
-                          {tier}
+                          {p.name}
                         </h3>
-                        {isCurrent && (
+                        {isCurrent ? (
                           <span className="rounded bg-[#f2d6cc] px-2 py-0.5 text-[10px] font-semibold text-[#d95d39]">
                             Current
                           </span>
-                        )}
+                        ) : p.isPopular ? (
+                          <span className="rounded bg-[#15191e] px-2 py-0.5 text-[10px] font-semibold text-white">
+                            Popular
+                          </span>
+                        ) : null}
                       </div>
-                      <div className="mt-3 flex items-baseline gap-1">
+                      <div className="mt-3 flex items-baseline gap-1.5">
                         <span className="font-mono text-2xl font-bold text-[#15191e]">
-                          ${price}
+                          ${discountedPrice}
                         </span>
+                        {discountedPrice !== basePrice && (
+                          <span className="font-mono text-xs text-[#8b8d98] line-through">
+                            ${basePrice}
+                          </span>
+                        )}
                         <span className="text-xs text-[#60646c]">/ mo</span>
                       </div>
                       <p className="mt-1.5 text-[11.5px] text-[#60646c]">
-                        {p.summary}
+                        {p.description}
                       </p>
                       <ul className="mt-4 space-y-2 border-t border-[#e4e6ec] pt-4 text-xs text-[#334155]">
-                        {p.features.map((feat) => (
+                        {(p.features || []).map((feat) => (
                           <li key={feat} className="flex items-start gap-2">
                             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#d95d39]" />
                             <span>{feat}</span>
@@ -745,8 +928,12 @@ export default function BillingPage() {
 
                     <button
                       type="button"
-                      disabled={isCurrent}
-                      onClick={() => handlePlanSelect(tier)}
+                      disabled={isCurrent || checkoutBusyId === p.id}
+                      onClick={() =>
+                        dynamicPlans.length > 0
+                          ? handleDynamicPlanCheckout(p)
+                          : handlePlanSelect(p.name as PlanTier)
+                      }
                       className={cn(
                         "mt-6 w-full py-2 text-xs",
                         isCurrent
@@ -754,7 +941,13 @@ export default function BillingPage() {
                           : "xz-btn"
                       )}
                     >
-                      {isCurrent ? "Current plan" : `Switch to ${tier}`}
+                      {isCurrent
+                        ? "Current plan"
+                        : checkoutBusyId === p.id
+                          ? "Opening secure checkout..."
+                          : basePrice > 0
+                            ? `Subscribe to ${p.name}`
+                            : `Switch to ${p.name}`}
                     </button>
                   </div>
                 );

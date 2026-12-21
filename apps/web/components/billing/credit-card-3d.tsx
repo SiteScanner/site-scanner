@@ -244,7 +244,7 @@ export function CreditCard3D({
               <div className="px-5">
                 <div className="flex items-center justify-between rounded bg-white/90 px-3 py-2 text-[#15191e]">
                   <span className="font-mono text-[10px] italic tracking-wider text-[#60646c]">
-                    Tokenized via Stripe
+                    Tokenized &amp; Encrypted
                   </span>
                   <span className="font-mono text-xs font-bold tracking-widest">
                     •••
@@ -252,14 +252,14 @@ export function CreditCard3D({
                 </div>
                 <p className="mt-2.5 text-[10px] leading-relaxed text-white/65">
                   PCI-DSS Level 1 compliant. Full card numbers and CVV are
-                  encrypted by Stripe and never stored in SentinelScan
+                  encrypted in our payment vault and never stored in SentinelScan
                   databases.
                 </p>
               </div>
 
               <div className="flex items-center justify-between px-5">
                 <span className="font-mono text-[10px] uppercase tracking-widest text-white/50">
-                  Stripe Vault
+                  Encrypted Vault
                 </span>
                 <BrandLogo brand={brand} />
               </div>
@@ -273,7 +273,7 @@ export function CreditCard3D({
         <span className="inline-flex items-center gap-1.5">
           <Lock className="h-3.5 w-3.5 shrink-0 text-[#16a34a]" />
           <span>
-            Secured by <strong className="text-[#15191e]">Stripe</strong> ·
+            Secured by <strong className="text-[#15191e]">PCI-DSS Level 1</strong> ·
             Card &amp; CVV never stored
           </span>
         </span>
