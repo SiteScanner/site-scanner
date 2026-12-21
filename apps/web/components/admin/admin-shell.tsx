@@ -14,6 +14,7 @@ import {
   CreditCard,
   FileSearch,
   LayoutDashboard,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
@@ -138,6 +139,7 @@ export function AdminShell({
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [counts, setCounts] = useState<{
     users: number;
     runningScans: number;
@@ -155,12 +157,13 @@ export function AdminShell({
   useEffect(() => {
     const sync = async () => {
       try {
-        const u = await apiClient.getCurrentUser();
+        const u = await apiClient.getAdminMe();
         if (!u?.isSuperAdmin) {
-          router.replace("/dashboard");
+          router.replace("/admin/login");
           return;
         }
         setUser(u);
+        setAuthChecked(true);
         const ov = await apiClient.getAdminOverview();
         setCounts({
           users: ov.totalUsers,
@@ -170,14 +173,19 @@ export function AdminShell({
           logs: ov.totalAuditLogs,
         });
       } catch {
-        router.replace("/dashboard");
+        router.replace("/admin/login");
       }
     };
     sync();
     return subscribeMockStore(() => {
       sync();
     });
-  }, []);
+  }, [router]);
+
+  const handleAdminSignOut = async () => {
+    await apiClient.adminLogout();
+    router.replace("/admin/login");
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -282,6 +290,14 @@ export function AdminShell({
       </Link>
     );
   };
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-xs text-[#60646c]">
+        Verifying Super Admin session...
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-[var(--background)]">
@@ -488,12 +504,14 @@ export function AdminShell({
               </span>
             </div>
 
-            <Link
-              href="/dashboard"
-              className="xz-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            <button
+              type="button"
+              onClick={handleAdminSignOut}
+              className="xz-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#b91c1c] hover:border-[#fecaca] hover:bg-[#fef2f2]"
             >
-              Exit admin
-            </Link>
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </button>
           </div>
         </header>
 

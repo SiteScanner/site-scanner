@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     stripe_secret_key: str = ""
     stripe_secet_key: str = ""
     stripe_webhook_secret: str = ""
+    admin_email: str = "admin@sentinelscan.io"
+    admin_password: str = "SentinelAdmin#2026"
+    admin_email: str = "admin@sentinelscan.io"
+    admin_password: str = "SentinelAdmin#2026"
 
     @property
     def resolved_stripe_secret_key(self) -> str:

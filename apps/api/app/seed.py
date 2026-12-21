@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from sqlalchemy import select
+from .config import settings
 from .database import AsyncSessionLocal
 from .models import (
     AiProviderConfigModel,
@@ -197,6 +198,35 @@ async def sync_default_ai_providers(db) -> None:
             db.add(AiProviderConfigModel(**cfg))
 
 
+async def sync_default_super_admin(db) -> None:
+    """Ensure a dedicated Super Admin account exists with separate credentials from normal users."""
+    admin_email = settings.admin_email.lower().strip()
+    existing_admin = (
+        await db.execute(select(UserModel).where(UserModel.email == admin_email))
+    ).scalar_one_or_none()
+    if not existing_admin:
+        db.add(
+            UserModel(
+                id="usr_super_admin",
+                name="Platform Super Admin",
+                email=admin_email,
+                password_hash=hash_password(settings.admin_password),
+                active_org_id="org_acme",
+                is_super_admin=True,
+                created_at=datetime.now(timezone.utc),
+            )
+        )
+    else:
+        existing_admin.is_super_admin = True
+
+    # Ensure normal demo user is NOT a super admin
+    demo_user = (
+        await db.execute(select(UserModel).where(UserModel.email == "operator@acme.io"))
+    ).scalar_one_or_none()
+    if demo_user and demo_user.email != admin_email:
+        demo_user.is_super_admin = False
+
+
 async def seed_initial_data() -> None:
     """Idempotently bootstraps default Super Admin, initial Organization, RBAC matrix, modules, plans, AI providers, and blocklist."""
     async with AsyncSessionLocal() as db:
@@ -205,6 +235,7 @@ async def seed_initial_data() -> None:
             await sync_global_modules(db)
             await sync_default_plans(db)
             await sync_default_ai_providers(db)
+            await sync_default_super_admin(db)
             await db.commit()
             return
 
@@ -234,7 +265,7 @@ async def seed_initial_data() -> None:
             email="operator@acme.io",
             password_hash=hash_password("sentinelscan123"),
             active_org_id=org.id,
-            is_super_admin=True,
+            is_super_admin=False,
             created_at=now,
         )
         db.add(user)
@@ -329,6 +360,7 @@ async def seed_initial_data() -> None:
         await sync_global_modules(db)
         await sync_default_plans(db)
         await sync_default_ai_providers(db)
+        await sync_default_super_admin(db)
 
         db.add_all([RbacPolicyModel(**pol) for pol in DEFAULT_RBAC_POLICIES])
 

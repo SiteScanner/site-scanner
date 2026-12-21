@@ -719,6 +719,65 @@ async def auth_me(
     return serialize_user(user, org.plan_tier if org else "Pro", account_role=acc_role)
 
 
+# --- Dedicated Platform Super Admin Authentication ---
+@app.post(f"{settings.api_prefix}/admin/auth/login")
+async def admin_login(body: LoginBody, db: AsyncSession = Depends(get_db)):
+    clean_email = body.email.lower().strip()
+    user = (
+        await db.execute(select(UserModel).where(UserModel.email == clean_email))
+    ).scalar_one_or_none()
+    if not user or not body.password or not verify_password(body.password, user.password_hash):
+        await _log_audit(
+            db,
+            clean_email or "unknown",
+            "Anonymous",
+            "Control Plane",
+            "ADMIN_LOGIN_FAILED",
+            f"Invalid credentials for {clean_email or 'unknown'}",
+            "warning",
+        )
+        await db.commit()
+        raise HTTPException(status_code=401, detail="Invalid Super Admin credentials")
+
+    if not user.is_super_admin:
+        await _log_audit(
+            db,
+            user.email,
+            "User",
+            "Control Plane",
+            "ADMIN_LOGIN_DENIED",
+            f"Non-admin user attempted /admin/login: {user.email}",
+            "critical",
+        )
+        await db.commit()
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied. This portal is restricted to Platform Super Admins.",
+        )
+
+    token = create_access_token(user.id, user.email, True)
+    await _log_audit(
+        db,
+        user.email,
+        "Super Admin",
+        "Control Plane",
+        "ADMIN_LOGIN_SUCCESS",
+        f"Super Admin authenticated: {user.email}",
+        "info",
+    )
+    await db.commit()
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": serialize_user(user, "Enterprise", account_role="admin"),
+    }
+
+
+@app.get(f"{settings.api_prefix}/admin/auth/me")
+async def admin_me(admin: UserModel = Depends(require_super_admin)):
+    return serialize_user(admin, "Enterprise", account_role="admin")
+
+
 # --- Workspace Settings ---
 @app.get(f"{settings.api_prefix}/settings")
 async def get_settings(

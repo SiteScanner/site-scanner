@@ -11,3 +11,5 @@ apps/api/screenshots/
 
 apps/api/artifacts/
 config.bat
+!.env.example
+!**/.env.example

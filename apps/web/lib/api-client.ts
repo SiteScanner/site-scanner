@@ -34,11 +34,21 @@ import type {
 } from "./types";
 
 const AUTH_TOKEN_KEY = "sentinelscan_access_token";
+const ADMIN_TOKEN_KEY = "sentinelscan_admin_token";
 
 function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
     return window.localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getStoredAdminToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(ADMIN_TOKEN_KEY);
   } catch {
     return null;
   }
@@ -54,8 +64,22 @@ export function setStoredToken(token: string | null) {
   }
 }
 
+export function setStoredAdminToken(token: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 async function httpJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = getStoredToken();
+  const isOnAdminPage =
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/admin");
+  const isAdminRequest = path.startsWith("/admin") || isOnAdminPage;
+  const token = isAdminRequest ? getStoredAdminToken() : getStoredToken();
   const res = await fetch(`${APP_CONFIG.apiBaseUrl}${path}`, {
     ...init,
     headers: {
@@ -64,8 +88,19 @@ async function httpJson<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers ?? {}),
     },
   });
-  if (res.status === 401 && !path.startsWith("/auth/login") && !path.startsWith("/auth/register")) {
-    // Session missing or expired: reset it and send the user to sign in.
+  if (
+    res.status === 401 &&
+    !path.startsWith("/auth/login") &&
+    !path.startsWith("/auth/register") &&
+    !path.startsWith("/admin/auth/login")
+  ) {
+    if (isAdminRequest) {
+      setStoredAdminToken(null);
+      if (typeof window !== "undefined" && window.location.pathname !== "/admin/login") {
+        window.location.replace("/admin/login");
+      }
+      return new Promise<T>(() => {});
+    }
     setStoredToken(null);
     if (typeof window !== "undefined") {
       const publicPrefixes = ["/login", "/register", "/share"];
@@ -74,7 +109,6 @@ async function httpJson<T>(path: string, init?: RequestInit): Promise<T> {
         window.location.replace("/login");
       }
     }
-    // Stay pending so callers don't render error states during the redirect.
     return new Promise<T>(() => {});
   }
   if (!res.ok) {
@@ -185,6 +219,28 @@ export const apiClient = {
 
   async logout(): Promise<void> {
     setStoredToken(null);
+  },
+
+  async adminLogin(input: {
+    email: string;
+    password: string;
+  }): Promise<AuthUser> {
+    if (APP_CONFIG.useMock) return mockStore.getUser();
+    const res = await httpJson<{ access_token: string; user: AuthUser }>(
+      "/admin/auth/login",
+      { method: "POST", body: JSON.stringify(input) }
+    );
+    setStoredAdminToken(res.access_token);
+    return res.user;
+  },
+
+  async adminLogout(): Promise<void> {
+    setStoredAdminToken(null);
+  },
+
+  async getAdminMe(): Promise<AuthUser> {
+    if (APP_CONFIG.useMock) return mockStore.getUser();
+    return httpJson<AuthUser>("/admin/auth/me");
   },
 
   subscribeScanStream(
