@@ -93,6 +93,7 @@ class BillingInvoiceModel(Base):
     plan_tier: Mapped[str] = mapped_column(String(32), default="Pro")
     amount_usd: Mapped[float] = mapped_column(Float, default=0.0)
     status: Mapped[str] = mapped_column(String(32), default="paid")
+    stripe_session_id: Mapped[str | None] = mapped_column(String(160), unique=True, index=True, nullable=True)
 
 
 class TargetModel(Base):
@@ -327,3 +328,83 @@ class PerformanceMetricModel(Base):
     throughput_rps: Mapped[float] = mapped_column(Float, default=0.0)
     is_bottleneck: Mapped[bool] = mapped_column(Boolean, default=False)
     recommendation: Mapped[str] = mapped_column(Text, default="")
+
+
+class BillingPlanModel(Base):
+    """Stripe-synced subscription plan managed directly from Admin Panel."""
+    __tablename__ = "billing_plans"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    slug: Mapped[str] = mapped_column(String(120), unique=True, index=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    monthly_price_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    annual_price_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    max_domains: Mapped[int] = mapped_column(Integer, default=2)
+    max_members: Mapped[int] = mapped_column(Integer, default=3)
+    max_scans_per_month: Mapped[int] = mapped_column(Integer, default=15)
+    ai_audit_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    features_json: Mapped[list] = mapped_column(JSON, default=list)
+    stripe_product_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    stripe_monthly_price_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    stripe_annual_price_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_popular: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class BillingCouponModel(Base):
+    """Stripe-synced coupon & customer promotion code managed from Admin Panel."""
+    __tablename__ = "billing_coupons"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    code: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    discount_type: Mapped[str] = mapped_column(String(16), default="percent")  # percent | amount
+    percent_off: Mapped[float | None] = mapped_column(Float, nullable=True)
+    amount_off_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    duration: Mapped[str] = mapped_column(String(16), default="once")  # once | repeating | forever
+    duration_in_months: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    max_redemptions: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    times_redeemed: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    stripe_coupon_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    stripe_promo_code_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AiProviderConfigModel(Base):
+    """Multi-provider AI integration configuration (Gemini, OpenAI, Claude)."""
+    __tablename__ = "ai_provider_configs"
+
+    provider: Mapped[str] = mapped_column(String(32), primary_key=True)  # gemini | openai | claude
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    api_key: Mapped[str] = mapped_column(Text, default="")
+    default_model: Mapped[str] = mapped_column(String(120), nullable=False)
+    available_models_json: Mapped[list] = mapped_column(JSON, default=list)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_tested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_test_status: Mapped[str | None] = mapped_column(String(32), nullable=True)  # ok | error
+    last_test_message: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PendingSignupModel(Base):
+    """Holds a paid-plan signup until Stripe Checkout completes and is verified."""
+    __tablename__ = "pending_signups"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    plan_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    plan_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    billing_cycle: Mapped[str] = mapped_column(String(16), default="monthly")
+    coupon_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    stripe_session_id: Mapped[str | None] = mapped_column(String(160), unique=True, index=True, nullable=True)
+    completed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -156,8 +156,8 @@ def select_modules_for_profile(
     selected: list[str] = []
     for mod in ALL_MODULES:
         mid = mod["module_id"]
-        if mid == "recon_spa_crawler":
-            continue  # Always runs in Stage 2
+        if mid == "recon_spa_crawler" or mod.get("category") == "ai" or mid not in MODULE_RUNNERS:
+            continue  # Recon runs in Stage 2; AI modules run in Stage 5B
         if override_set is not None:
             if mid not in override_set:
                 continue
@@ -341,7 +341,9 @@ async def run_deterministic_scan(scan_id: str) -> None:
 
         # STAGE 5B: OPTIONAL GOOGLE GEMINI WHOLE-SITE AI FULL AUDIT (ai_full profile)
         ai_audit_result: dict | None = None
-        if (profile or "").lower() == "ai_full":
+        if (profile or "").lower() == "ai_full" and (
+            not enabled_modules or "ai_full_audit" in enabled_modules
+        ):
             async with AsyncSessionLocal() as db:
                 sc = await db.get(ScanModel, scan_id)
                 if sc:

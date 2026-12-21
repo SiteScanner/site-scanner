@@ -238,7 +238,14 @@ export interface Finding {
   regressionTestCode?: string;
 }
 
-export type OrgRole = "owner" | "manager" | "qa" | "developer" | "viewer";
+export type OrgRole =
+  | "admin"
+  | "member"
+  | "owner"
+  | "manager"
+  | "qa"
+  | "developer"
+  | "viewer";
 
 export interface Organization {
   id: string;
@@ -332,7 +339,22 @@ export interface BlockedPattern {
 export interface GlobalModuleConfig {
   moduleId: string;
   name: string;
-  category: "recon" | "misconfig" | "injection" | "auth" | "framework" | "cve";
+  category:
+    | "discovery"
+    | "functional"
+    | "database"
+    | "business_logic"
+    | "workflow"
+    | "performance"
+    | "api"
+    | "security"
+    | "ai"
+    | "recon"
+    | "misconfig"
+    | "injection"
+    | "auth"
+    | "framework"
+    | "cve";
   enabled: boolean;
   version: string;
   avgDurationMs: number;
@@ -343,7 +365,7 @@ export interface RbacPolicyRow {
   id: string;
   capability: string;
   description: string;
-  roles: Record<OrgRole, boolean>;
+  roles: Partial<Record<OrgRole, boolean>>;
 }
 
 export interface AuditLogEntry {
@@ -356,6 +378,133 @@ export interface AuditLogEntry {
   target: string;
   ipAddress: string;
   severity: "info" | "warning" | "critical";
+}
+
+export interface AdminOverview {
+  totalUsers: number;
+  activeUsers: number;
+  suspendedUsers: number;
+  totalMembers: number;
+  totalTargets: number;
+  totalFindings: number;
+  totalScans: number;
+  runningScans: number;
+  completedScans: number;
+  failedScans: number;
+  enabledModules: number;
+  totalModules: number;
+  blockedPatternsCount: number;
+  totalAuditLogs: number;
+  criticalAuditLogs: number;
+  realMrrUsd: number;
+  planMix: Record<PlanTier, number>;
+  activitySeries: { label: string; scans: number; findings: number }[];
+  runtime: {
+    host: string;
+    os: string;
+    pythonVersion: string;
+    pid: number;
+    uptimeSec: number;
+    activeScanJobs: number;
+    dbEngine: string;
+    status: string;
+  };
+}
+
+export interface AdminUserAccount {
+  id: string;
+  name: string;
+  email: string;
+  accountId: string;
+  planTier: PlanTier;
+  status: "active" | "suspended";
+  isSuperAdmin: boolean;
+  membersCount: number;
+  members: TeamMember[];
+  targetsCount: number;
+  scansCount: number;
+  createdAt: string | null;
+}
+
+export interface StripeConnectionStatus {
+  configured: boolean;
+  connected: boolean;
+  mode: "test" | "live" | "unconfigured";
+  accountId: string | null;
+  businessName: string | null;
+  currency: string;
+  publicKeyPresent: boolean;
+  error: string | null;
+}
+
+export interface BillingPlan {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  monthlyPriceUsd: number;
+  annualPriceUsd: number;
+  maxDomains: number;
+  maxMembers: number;
+  maxScansPerMonth: number;
+  aiAuditEnabled: boolean;
+  features: string[];
+  stripeProductId: string | null;
+  stripeMonthlyPriceId: string | null;
+  stripeAnnualPriceId: string | null;
+  isActive: boolean;
+  isPopular: boolean;
+  sortOrder: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface BillingCoupon {
+  id: string;
+  code: string;
+  name: string;
+  discountType: "percent" | "amount";
+  percentOff: number | null;
+  amountOffUsd: number | null;
+  duration: "once" | "repeating" | "forever";
+  durationInMonths: number | null;
+  maxRedemptions: number | null;
+  timesRedeemed: number;
+  expiresAt: string | null;
+  stripeCouponId: string | null;
+  stripePromoCodeId: string | null;
+  isActive: boolean;
+  createdAt: string | null;
+}
+
+export interface AdminBillingOverview {
+  stripe: StripeConnectionStatus;
+  realMrrUsd: number;
+  activePlansCount: number;
+  totalPlansCount: number;
+  activeCouponsCount: number;
+  totalCouponsCount: number;
+  totalRedemptions: number;
+  plans: BillingPlan[];
+  coupons: BillingCoupon[];
+  subscriptions: BillingProfile[];
+  invoices: BillingInvoice[];
+}
+
+export interface AiProviderConfig {
+  provider: "gemini" | "openai" | "claude";
+  displayName: string;
+  isConfigured: boolean;
+  keySource: "admin_db" | "env" | "none";
+  maskedApiKey: string | null;
+  defaultModel: string;
+  availableModels: string[];
+  isActive: boolean;
+  isEnabled: boolean;
+  lastTestedAt: string | null;
+  lastTestStatus: "ok" | "error" | null;
+  lastTestMessage: string;
+  updatedAt: string | null;
 }
 
 export interface CoverageEntry {

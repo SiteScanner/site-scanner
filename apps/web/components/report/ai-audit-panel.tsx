@@ -89,7 +89,7 @@ export function AiAuditPanel({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#f2d6cc] bg-[#fcf4f1] px-3 py-1 text-[12px] font-semibold text-[#d95d39]">
               <Sparkles className="h-3.5 w-3.5" />
-              Google Gemini Whole-Site Auditor
+              SentinelScan AI Whole-Site Auditor
             </div>
             <h3 className="mt-3 text-[20px] font-extrabold tracking-[-0.025em] text-[#15191e]">
               {audit?.status === "failed"
@@ -98,7 +98,7 @@ export function AiAuditPanel({
             </h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-[#60646c]">
               Analyze all corroborated findings, discovered endpoints, tech stack, and browser QA
-              telemetry with Google Gemini to generate multi-step attack chains, OWASP/SOC 2
+              telemetry with SentinelScan AI to generate multi-step attack chains, OWASP/SOC 2
               compliance mapping, a prioritized 24h/7d/30d roadmap, and stack-specific code patches.
             </p>
             {(audit?.error || err) && (
@@ -117,7 +117,7 @@ export function AiAuditPanel({
               {running ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Running Gemini Audit...
+                  Running AI Audit...
                 </>
               ) : (
                 <>
@@ -218,7 +218,7 @@ export function AiAuditPanel({
         {audit.visualAuditNotes && audit.visualAuditNotes.length > 0 && (
           <div className="mt-4 rounded-xl border border-[#f2d6cc] bg-[#fcf4f1] p-4">
             <p className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#d95d39]">
-              Gemini Visual UX &amp; Layout Audit (Desktop + Mobile Screenshots)
+              AI Visual UX &amp; Layout Audit (Desktop + Mobile Screenshots)
             </p>
             <ul className="mt-2.5 space-y-1.5">
               {audit.visualAuditNotes.map((note, idx) => (

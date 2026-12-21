@@ -55,7 +55,7 @@ const PROFILE_OPTIONS: {
   { id: "safe", label: "Safe", meta: "7 QA checks", icon: ShieldCheck },
   { id: "standard", label: "Standard", meta: "14 engines", icon: Radar },
   { id: "deep", label: "Deep", meta: "15 engines + browser", icon: Zap },
-  { id: "ai_full", label: "Full AI Audit", meta: "Deep + Gemini AI", icon: Sparkles },
+  { id: "ai_full", label: "Full AI Audit", meta: "Deep + SentinelScan AI", icon: Sparkles },
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;

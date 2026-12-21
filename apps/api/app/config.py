@@ -21,6 +21,14 @@ class Settings(BaseSettings):
     ai_model: str = "gemini-3.5-flash-lite"
     ai_timeout_sec: int = 90
     ai_max_evidence_chars: int = 45000
+    stripe_public_key: str = ""
+    stripe_secret_key: str = ""
+    stripe_secet_key: str = ""
+    stripe_webhook_secret: str = ""
+
+    @property
+    def resolved_stripe_secret_key(self) -> str:
+        return (self.stripe_secret_key or self.stripe_secet_key or "").strip()
 
 
 settings = Settings()
